@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CTS — Cheque Truncation System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0a2540;
+  --primary-mid:#0e3460;
+  --accent:#1a6bcc;
+  --accent-light:#e8f0fb;
+  --success:#0d6e4a;
+  --success-bg:#e6f5ef;
+  --danger:#b91c1c;
+  --danger-bg:#fef2f2;
+  --warning:#92400e;
+  --warning-bg:#fffbeb;
+  --muted:#64748b;
+  --border:#d1d9e6;
+  --bg:#f0f4f8;
+  --surface:#ffffff;
+  --surface2:#f8fafc;
+  --text:#0f172a;
+  --text-mid:#334155;
+  --text-muted:#64748b;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'IBM Plex Sans',sans-serif;
+  --radius:4px;
+  --radius-lg:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px;min-height:100vh}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#b0bec5;border-radius:3px}
+
+.topbar{background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:900}
+.topbar-brand{display:flex;align-items:center;gap:14px}
+.topbar-logo{width:30px;height:30px;background:var(--accent);border-radius:3px;display:flex;align-items:center;justify-content:center}
+.topbar-logo svg{width:18px;height:18px;fill:#fff}
+.topbar-title{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.topbar-subtitle{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-session{font-size:11px;color:rgba(255,255,255,.55);font-family:var(--mono)}
+.topbar-user{display:flex;align-items:center;gap:8px}
+.topbar-user-name{font-size:12px;font-weight:600;color:#fff}
+.topbar-user-branch{font-size:10px;color:rgba(255,255,255,.45)}
+.role-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:2px;letter-spacing:.05em;text-transform:uppercase}
+.role-Admin{background:#1a3a6b;color:#93b4e0}
+.role-MakerOutward{background:#1a4060;color:#7dd3fc}
+.role-CheckerOutward{background:#2d3b1a;color:#a3e635}
+.role-MakerInward{background:#2d1a3a;color:#c4b5fd}
+.role-CheckerInward{background:#1a3a2d;color:#6ee7b7}
+.btn-logout{font-size:11px;font-weight:600;padding:5px 14px;background:transparent;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);border-radius:2px;cursor:pointer;letter-spacing:.04em;text-transform:uppercase}
+.btn-logout:hover{background:rgba(255,255,255,.08);color:#fff}
+
+.app-shell{display:flex;height:calc(100vh - 52px)}
+.sidebar{width:220px;background:var(--primary-mid);flex-shrink:0;overflow-y:auto;border-right:1px solid rgba(0,0,0,.15)}
+.main-content{flex:1;overflow-y:auto;padding:28px 32px}
+
+.sidebar-section{padding:16px 16px 6px;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;color:rgba(255,255,255,.6);font-size:12px;font-weight:500;border-left:2px solid transparent;transition:all .15s}
+.sidebar-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.sidebar-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--accent);font-weight:600}
+.sidebar-item.locked{opacity:.35;cursor:default;pointer-events:none}
+.sidebar-step{width:18px;height:18px;border-radius:2px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;font-family:var(--mono);color:rgba(255,255,255,.5);flex-shrink:0}
+.sidebar-item.active .sidebar-step{background:var(--accent);color:#fff}
+.sidebar-divider{height:1px;background:rgba(255,255,255,.07);margin:8px 16px}
+
+.page-hdr{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between}
+.page-hdr-left h2{font-size:18px;font-weight:700;color:var(--primary);letter-spacing:-.01em}
+.page-hdr-left p{font-size:12px;color:var(--text-muted);margin-top:2px}
+.page-hdr-breadcrumb{font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+
+.card-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.card-panel-header{padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:space-between}
+.card-panel-header h4{font-size:12px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.06em}
+.card-panel-body{padding:18px}
+
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;border-top:3px solid var(--accent)}
+.stat-box.green{border-top-color:#059669}
+.stat-box.red{border-top-color:#dc2626}
+.stat-box.amber{border-top-color:#d97706}
+.stat-box.purple{border-top-color:#7c3aed}
+.stat-box.slate{border-top-color:#475569}
+.stat-box.teal{border-top-color:#0d9488}
+.stat-val{font-size:26px;font-weight:700;font-family:var(--mono);color:var(--primary);line-height:1}
+.stat-lbl{font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin-top:6px}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--surface2);border-bottom:2px solid var(--border)}
+th{padding:9px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);text-align:left;white-space:nowrap;user-select:none}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--accent)}
+th .sort-icon{margin-left:4px;opacity:.5;font-size:9px}
+th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:var(--accent)}
+td{padding:9px 14px;font-size:12px;color:var(--text-mid);border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tbody tr:hover{background:#fafbfd}
+tbody tr:last-child td{border-bottom:none}
+.td-mono{font-family:var(--mono);font-size:11px}
+.empty-row td{padding:32px;text-align:center;color:var(--text-muted);font-size:12px;font-style:italic}
+
+.badge-pill{display:inline-block;padding:2px 9px;border-radius:2px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pill-pending{background:#f1f5f9;color:#475569}
+.pill-repaired{background:var(--success-bg);color:var(--success)}
+.pill-rejected{background:var(--danger-bg);color:var(--danger)}
+.pill-approved{background:var(--success-bg);color:var(--success)}
+.pill-batch{background:#ede9fe;color:#5b21b6}
+.pill-dem{background:#dbeafe;color:#1d4ed8}
+.pill-npci{background:#d1fae5;color:#065f46}
+.pill-verified{background:var(--success-bg);color:var(--success)}
+.pill-inward{background:#e0e7ff;color:#3730a3}
+.pill-created{background:#f0f9ff;color:#0369a1}
+.pill-cbs{background:#f0fdf4;color:#14532d}
+.pill-sent{background:#ede9fe;color:#4c1d95}
+.pill-mismatch{background:#fef9c3;color:#713f12}
+.pill-referred{background:#fef3c7;color:#92400e}
+.pill-iqa-pass{background:#d1fae5;color:#065f46}
+.pill-iqa-fail{background:#fef2f2;color:#b91c1c}
+.pill-micr-pass{background:#d1fae5;color:#065f46}
+.pill-micr-fail{background:#fef2f2;color:#b91c1c}
+.pill-auto-approved{background:#dbeafe;color:#1e40af}
+
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:5px}
+.form-control{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:var(--sans);color:var(--text);background:var(--surface);transition:border-color .15s}
+.form-control:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(26,107,204,.08)}
+.form-control.changed{border-color:#d97706;background:#fffbeb}
+.form-control.highlight-edit{border-color:#d97706;background:#fffbeb;box-shadow:0 0 0 3px rgba(217,119,6,.12)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748b'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.field-edited-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 5px;background:#fef3c7;color:#92400e;border-radius:2px;margin-left:4px;vertical-align:middle}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;font-size:12px;font-weight:600;border-radius:var(--radius);cursor:pointer;border:1px solid transparent;transition:all .15s;letter-spacing:.02em;font-family:var(--sans)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover:not(:disabled){background:#155bb5}
+.btn-success{background:#059669;color:#fff;border-color:#059669}
+.btn-success:hover:not(:disabled){background:#047857}
+.btn-danger{background:#dc2626;color:#fff;border-color:#dc2626}
+.btn-danger:hover:not(:disabled){background:#b91c1c}
+.btn-secondary{background:var(--surface);color:var(--text-mid);border-color:var(--border)}
+.btn-secondary:hover:not(:disabled){background:var(--surface2);border-color:#b0bec5}
+.btn-warning{background:#d97706;color:#fff;border-color:#d97706}
+.btn-warning:hover:not(:disabled){background:#b45309}
+.btn-outline{background:transparent;color:var(--accent);border-color:var(--accent)}
+.btn-outline:hover:not(:disabled){background:var(--accent-light)}
+.btn-refer{background:#fef3c7;color:#92400e;border-color:#d97706}
+.btn-refer:hover:not(:disabled){background:#d97706;color:#fff}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+.btn-lg{padding:10px 22px;font-size:13px}
+
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:12px;display:flex;align-items:flex-start;gap:10px;border-left:3px solid;margin-bottom:12px}
+.alert-info{background:#eff6ff;border-color:var(--accent);color:#1e40af}
+.alert-success{background:var(--success-bg);border-color:#059669;color:var(--success)}
+.alert-warning{background:var(--warning-bg);border-color:#d97706;color:var(--warning)}
+.alert-danger{background:var(--danger-bg);border-color:#dc2626;color:var(--danger)}
+.alert-icon{font-weight:700;flex-shrink:0;font-size:11px;margin-top:1px}
+
+/* TABLE CONTROLS — date range added */
+.tbl-controls{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface2);flex-wrap:wrap}
+.tbl-search{padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:var(--sans);color:var(--text);width:180px}
+.tbl-search:focus{border-color:var(--accent);outline:none}
+.tbl-filter{padding:6px 28px 6px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:var(--sans);color:var(--text);appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748b'/%3E%3C/svg%3E") no-repeat right 8px center;cursor:pointer}
+.tbl-date{padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:11px;font-family:var(--mono);color:var(--text);background:var(--surface)}
+.tbl-date:focus{border-color:var(--accent);outline:none}
+.tbl-date-label{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.tbl-count{margin-left:auto;font-size:11px;color:var(--text-muted);font-family:var(--mono)}
+.pagination{display:flex;align-items:center;gap:4px;padding:10px 16px;border-top:1px solid var(--border)}
+.pg-btn{padding:4px 10px;border:1px solid var(--border);background:var(--surface);font-size:11px;font-weight:600;border-radius:var(--radius);cursor:pointer;font-family:var(--mono);color:var(--text-mid)}
+.pg-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pg-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.pg-info{margin-left:auto;font-size:11px;color:var(--text-muted);font-family:var(--mono)}
+
+.progress-strip{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .4s ease}
+.progress-fill.success{background:#059669}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal-box{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.modal-hdr h3{font-size:14px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.04em}
+.modal-close{width:28px;height:28px;border:none;background:var(--border);border-radius:2px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--text-muted)}
+.modal-body{padding:24px;overflow-y:auto;flex:1}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;background:var(--surface2)}
+
+/* Refer Note Modal */
+.refer-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1100;display:flex;align-items:center;justify-content:center;padding:24px}
+.refer-modal-box{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+
+.loading-overlay{position:fixed;inset:0;background:rgba(10,37,64,.75);z-index:2000;display:flex;align-items:center;justify-content:center}
+.loading-card{background:var(--surface);border-radius:var(--radius-lg);padding:36px 48px;text-align:center;min-width:280px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.spinner{width:36px;height:36px;border:3px solid #e2e8f0;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-title{font-size:14px;font-weight:700;color:var(--primary)}
+.loading-sub{font-size:12px;color:var(--text-muted);margin-top:4px;font-family:var(--mono)}
+
+.login-page{min-height:100vh;background:var(--primary);display:flex;align-items:center;justify-content:center;padding:24px}
+.login-panel{width:100%;max-width:440px}
+.login-brand{text-align:center;margin-bottom:32px}
+.login-brand-logo{width:52px;height:52px;background:var(--accent);border-radius:6px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center}
+.login-brand-logo svg{width:30px;height:30px;fill:#fff}
+.login-brand h1{font-size:20px;font-weight:700;color:#fff;letter-spacing:.02em}
+.login-brand p{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;text-transform:uppercase;letter-spacing:.1em}
+.login-card{background:var(--surface);border-radius:var(--radius-lg);padding:32px;box-shadow:0 24px 64px rgba(0,0,0,.4)}
+.login-divider{height:1px;background:var(--border);margin:20px 0}
+.login-btn{width:100%;padding:11px;font-size:13px;font-weight:700;border-radius:var(--radius);background:var(--accent);color:#fff;border:none;cursor:pointer;letter-spacing:.04em;text-transform:uppercase}
+.login-btn:hover{background:#155bb5}
+
+.checker-layout{display:grid;grid-template-columns:1fr 380px;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.checker-left{border-right:1px solid var(--border)}
+.checker-right{padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:800px}
+.checker-img-hdr{padding:10px 16px;background:var(--primary);color:rgba(255,255,255,.7);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.detail-grid{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.detail-row-item{display:flex;border-bottom:1px solid #f1f5f9;min-height:32px}
+.detail-row-item:last-child{border-bottom:none}
+.detail-row-item.edited-row{background:#fffbeb}
+.detail-key{padding:7px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);background:var(--surface2);width:120px;flex-shrink:0;display:flex;align-items:center}
+.detail-val{padding:7px 12px;font-size:12px;color:var(--text);flex:1;display:flex;align-items:center;font-family:var(--mono);word-break:break-all}
+.detail-row-item.edited-row .detail-key{background:#fef3c7;color:#92400e}
+.detail-row-item.edited-row .detail-val{color:#78350f;font-weight:600}
+.checker-nav-dots{display:flex;gap:5px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--border);background:var(--surface2)}
+.nav-dot{width:26px;height:26px;border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;font-family:var(--mono);border:1.5px solid transparent;transition:all .15s}
+.nav-dot-pending{background:#e2e8f0;color:#94a3b8;border-color:#d1d9e6}
+.nav-dot-approved{background:var(--success-bg);color:var(--success);border-color:#a7f3d0}
+.nav-dot-rejected{background:var(--danger-bg);color:var(--danger);border-color:#fca5a5}
+.nav-dot-referred{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.nav-dot-auto{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.nav-dot-active{border-color:var(--primary)!important;box-shadow:0 0 0 2px rgba(10,37,64,.2)}
+
+.carousel-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.carousel-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.carousel-body{display:grid;grid-template-columns:1fr 1fr;min-height:480px}
+.carousel-left{border-right:1px solid var(--border);display:flex;flex-direction:column}
+.carousel-cheque-img{padding:16px;flex:1;display:flex;flex-direction:column;gap:12px}
+.carousel-sig-panel{border-top:1px solid var(--border);padding:16px}
+.sig-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:10px}
+.sig-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sig-box{border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.sig-box-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:8px}
+.sig-img{height:60px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border-radius:2px}
+.sig-match-badge{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:11px;font-weight:700;padding:6px;border-radius:var(--radius)}
+.carousel-right{display:flex;flex-direction:column;padding:20px;gap:14px;overflow-y:auto}
+.carousel-index{font-size:11px;color:var(--text-muted);font-family:var(--mono)}
+.carousel-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.carousel-progress-dots{display:flex;gap:4px;overflow-x:auto;flex-wrap:wrap;max-width:300px}
+.cpd{width:22px;height:5px;border-radius:2px;cursor:pointer;transition:all .15s}
+.cpd-pending{background:#e2e8f0}
+.cpd-repaired{background:#059669}
+.cpd-rejected{background:#dc2626}
+.cpd-referred{background:#d97706}
+.cpd-skipped{background:#94a3b8}
+.cpd-active{height:5px;outline:2px solid var(--primary);outline-offset:2px}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.repair-actions{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid var(--border)}
+
+.img-viewer-tabs{display:flex;gap:0;background:var(--primary);border-bottom:1px solid rgba(255,255,255,.1)}
+.img-tab{padding:8px 16px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.45);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.img-tab.active{color:#fff;border-bottom-color:var(--accent)}
+.img-tab:hover:not(.active){color:rgba(255,255,255,.7)}
+
+.flow-steps-row{display:flex;align-items:center;gap:0;margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.flow-step{flex:1;padding:14px 16px;text-align:center;border-right:1px solid var(--border);position:relative}
+.flow-step:last-child{border-right:none}
+.flow-step-num{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:4px}
+.flow-step-label{font-size:11px;font-weight:600;color:var(--text-mid)}
+.flow-step.done{background:var(--success-bg)}
+.flow-step.done .flow-step-num{color:var(--success)}
+.flow-step.done .flow-step-label{color:var(--success)}
+.flow-step.active{background:var(--accent-light)}
+.flow-step.active .flow-step-label{color:var(--accent)}
+
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.mod-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;cursor:pointer;transition:all .15s;border-left:3px solid var(--accent)}
+.mod-tile:hover{border-color:var(--accent);box-shadow:0 4px 12px rgba(26,107,204,.1);transform:translateY(-1px)}
+.mod-tile-step{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px}
+.mod-tile-title{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:4px}
+.mod-tile-desc{font-size:11px;color:var(--text-muted);line-height:1.5}
+.mod-tile-action{margin-top:12px;font-size:11px;font-weight:600;color:var(--accent)}
+
+.ci-status-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);overflow:hidden;border-radius:var(--radius);margin-bottom:14px}
+.ci-status-cell{padding:12px 16px;text-align:center;background:var(--surface)}
+.ci-status-cell.verified{background:var(--success-bg)}
+.ci-status-cell.rejected{background:var(--danger-bg)}
+.ci-status-cell.pending{background:var(--surface2)}
+.ci-status-count{font-size:22px;font-weight:700;font-family:var(--mono)}
+.ci-status-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+.ci-cheque-panel{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-mid) 100%);border-radius:var(--radius-lg);padding:20px;color:#fff;margin-bottom:14px}
+.ci-cheque-num{font-family:var(--mono);font-size:14px;font-weight:700;color:rgba(255,255,255,.5);margin-bottom:4px}
+.ci-cheque-payee{font-size:20px;font-weight:700;margin-bottom:4px}
+.ci-cheque-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+.ci-meta-item{border-left:2px solid rgba(255,255,255,.2);padding-left:12px}
+.ci-meta-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.45)}
+.ci-meta-val{font-size:13px;font-weight:600;font-family:var(--mono);color:#fff;margin-top:2px}
+
+.scanner-status-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.scanner-badge{padding:8px 12px;border-radius:var(--radius);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700}
+.scanner-badge.pass{background:var(--success-bg);color:var(--success);border:1px solid #a7f3d0}
+.scanner-badge.fail{background:var(--danger-bg);color:var(--danger);border:1px solid #fca5a5}
+.scanner-badge-icon{font-size:14px;flex-shrink:0}
+.scanner-badge-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.7;display:block}
+
+/* Admin tiles — only 2 now */
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:20px}
+.admin-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;cursor:pointer;transition:all .15s}
+.admin-tile:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);transform:translateY(-1px)}
+.admin-tile-icon{width:40px;height:40px;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:20px}
+.admin-tile-title{font-size:14px;font-weight:700;color:var(--primary);margin-bottom:4px}
+.admin-tile-desc{font-size:11px;color:var(--text-muted);line-height:1.5}
+.admin-tile-count{font-size:22px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-top:10px}
+
+.file-download-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;display:flex;align-items:center;gap:14px;transition:all .15s}
+.file-download-card:hover{border-color:var(--accent);background:var(--accent-light)}
+.file-download-icon{width:40px;height:40px;background:var(--accent-light);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.file-download-info{flex:1}
+.file-download-name{font-size:12px;font-weight:700;color:var(--primary);font-family:var(--mono)}
+.file-download-meta{font-size:10px;color:var(--text-muted);margin-top:2px}
+
+.section-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:10px;margin-top:20px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.text-mono{font-family:var(--mono)}
+.text-muted{color:var(--text-muted)}
+.text-success{color:var(--success)}
+.text-danger{color:var(--danger)}
+.text-accent{color:var(--accent)}
+.d-flex{display:flex}
+.gap-2{gap:8px}
+.gap-3{gap:12px}
+.align-center{align-items:center}
+.justify-between{justify-content:space-between}
+.ml-auto{margin-left:auto}
+.mt-3{margin-top:12px}
+.mt-4{margin-top:20px}
+.fw-bold{font-weight:700}
+.small{font-size:11px}
+.toolbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.toolbar-left{display:flex;align-items:center;gap:8px;flex:1;font-size:12px;color:var(--text-mid)}
+input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+.mb-3{margin-bottom:12px}
+.mb-4{margin-bottom:20px}
+.referred-badge{display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:var(--radius);padding:4px 10px;font-size:11px;font-weight:700}
+.row-iqa-fail{background:#fff5f5}
+.row-micr-fail{background:#fffbeb}
+.row-both-fail{background:#fef2f2}
+.row-auto-approved{background:#f0f9ff}
+
+/* View-only cheque panel for auto-approved */
+.auto-approved-overlay{padding:12px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--radius);margin-bottom:8px;font-size:12px;color:#1e40af;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ════════════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════════════
+const ROLE_LABELS={Admin:"Admin",MakerOutward:"Maker Outward",CheckerOutward:"Checker Outward Verification",MakerInward:"Maker Inward",CheckerInward:"Checker Inward Verification"};
+const BRANCH_LIST=["Mumbai Central","Delhi Connaught","Chennai Anna Nagar"];
+const CTS_SESSIONS=[
+  {id:"S1",label:"Session 1 — Morning",timeRange:"08:00–11:00",cutoff:"11:00"},
+  {id:"S2",label:"Session 2 — Afternoon",timeRange:"11:00–14:00",cutoff:"14:00"},
+  {id:"S3",label:"Session 3 — Evening",timeRange:"14:00–17:00",cutoff:"17:00"},
+];
+
+const ALL_MODULES=[
+  {id:"scan",label:"Scan Service",step:1,roles:["MakerOutward"]},
+  {id:"repair",label:"Reject & Repair",step:2,roles:["MakerOutward"]},
+  {id:"checker-out",label:"Checker Outward Verification",step:3,roles:["CheckerOutward"]},
+  {id:"dem",label:"File Processing",step:4,roles:["CheckerOutward","MakerInward"]},
+  {id:"inward-repair",label:"Inward Repair",step:5,roles:["MakerInward"]},
+  {id:"inward-verify",label:"Checker Inward Verification",step:6,roles:["CheckerInward"]},
+  {id:"cbs",label:"CBS Processing",step:7,roles:["CheckerInward"]},
+  {id:"view-batches",label:"Batch Status",step:8,roles:["CheckerOutward","MakerOutward","MakerInward","CheckerInward"]},
+];
+
+// Admin — only Users and Banks
+const ADMIN_MODULES=[
+  {id:"admin-users",label:"User Management",icon:"👥",desc:"Manage system users, roles and permissions",color:"#1a6bcc"},
+  {id:"admin-banks",label:"Bank Management",icon:"🏦",desc:"Manage bank master, IFSC codes, MICR data",color:"#059669"},
+];
+
+const canAccess=(r,m)=>{
+  if(r==="Admin") return false;
+  return ALL_MODULES.find(x=>x.id===m)?.roles?.includes(r)||false;
+};
+const isAdmin=(r)=>r==="Admin";
+
+const PAGE_SIZE=8;
+const REJECT_REPAIR_REASONS=[
+  {value:"tear",label:"Tear / Physical Damage"},
+  {value:"folded",label:"Folded / Crumpled Cheque"},
+  {value:"micr_unclear",label:"MICR Not Clear / Unreadable"},
+  {value:"micr_missing",label:"Magnetic Ink Missing / Faded"},
+  {value:"sig_mismatch",label:"Signature Mismatch / Missing"},
+  {value:"amount_altered",label:"Amount Overwriting / Alteration"},
+  {value:"date_invalid",label:"Date Invalid / Missing"},
+  {value:"stale",label:"Stale Cheque (Over 3 Months)"},
+  {value:"postdated",label:"Post-Dated Cheque"},
+  {value:"stop_payment",label:"Stop Payment Order Received"},
+  {value:"account_closed",label:"Drawer Account Closed"},
+  {value:"payee_mismatch",label:"Payee Name Mismatch / Unclear"},
+  {value:"account_mismatch",label:"Account Number Mismatch"},
+  {value:"mutilated",label:"Mutilated / Severely Damaged"},
+  {value:"ink_smear",label:"Ink Smear / Bleed / Stain"},
+  {value:"words_figures",label:"Words and Figures Differ"},
+  {value:"duplicate",label:"Duplicate / Already Presented"},
+  {value:"incomplete",label:"Incomplete / Missing Fields"},
+  {value:"counterfeit",label:"Suspected Counterfeit Instrument"},
+  {value:"other",label:"Other Reason"},
+];
+
+const SCANNER_STATUSES=[
+  {iqaStatus:"pass",micrStatus:"pass"},
+  {iqaStatus:"pass",micrStatus:"pass"},
+  {iqaStatus:"fail",micrStatus:"pass"},
+  {iqaStatus:"pass",micrStatus:"fail"},
+  {iqaStatus:"pass",micrStatus:"pass"},
+  {iqaStatus:"fail",micrStatus:"fail"},
+  {iqaStatus:"pass",micrStatus:"pass"},
+  {iqaStatus:"pass",micrStatus:"fail"},
+  {iqaStatus:"pass",micrStatus:"pass"},
+  {iqaStatus:"pass",micrStatus:"pass"},
+];
+
+const CHEQUE_POOL=[
+  {id:"c1",chequeNumber:"000012345",micrCode:"400002001",amount:150000,drawerBank:"State Bank of India",drawerBranch:"Mumbai Main",payeeName:"Raj Enterprises",accountNumber:"12345678901234",ifscCode:"SBIN0001234",chequeDate:"2026-05-01"},
+  {id:"c2",chequeNumber:"000023456",micrCode:"400003999",amount:125000,drawerBank:"HDFC Bank",drawerBranch:"Andheri West",payeeName:"Tech Solutions Ltd",accountNumber:"23456789012345",ifscCode:"HDFC0002345",chequeDate:"2026-05-02"},
+  {id:"c3",chequeNumber:"000034567",micrCode:"400004003",amount:75000,drawerBank:"ICICI Bank",drawerBranch:"Bandra",payeeName:"Global Traders",accountNumber:"34567890123456",ifscCode:"ICIC0003456",chequeDate:"2026-05-02"},
+  {id:"c4",chequeNumber:"000045678",micrCode:"400005888",amount:200000,drawerBank:"Axis Bank",drawerBranch:"Powai",payeeName:"Sunrise Industries",accountNumber:"45678901234567",ifscCode:"UTIB0004567",chequeDate:"2026-05-03"},
+  {id:"c5",chequeNumber:"000056789",micrCode:"400006005",amount:35000,drawerBank:"Bank of Baroda",drawerBranch:"Dadar",payeeName:"Metro Supplies",accountNumber:"56789012345678",ifscCode:"BARB0005678",chequeDate:"2026-05-03"},
+  {id:"c6",chequeNumber:"000067890",micrCode:"400007006",amount:202000,drawerBank:"Punjab National Bank",drawerBranch:"Thane",payeeName:"City Builders",accountNumber:"67890123456789",ifscCode:"PUNB0006789",chequeDate:"2026-05-04"},
+  {id:"c7",chequeNumber:"000078901",micrCode:"400008007",amount:88000,drawerBank:"Canara Bank",drawerBranch:"Mulund",payeeName:"Delta Corp",accountNumber:"78901234567890",ifscCode:"CNRB0007890",chequeDate:"2026-05-04"},
+  {id:"c8",chequeNumber:"000089012",micrCode:"400009008",amount:310000,drawerBank:"Union Bank",drawerBranch:"Kurla",payeeName:"Omega Trading",accountNumber:"89012345678901",ifscCode:"UBIN0008901",chequeDate:"2026-05-05"},
+  {id:"c9",chequeNumber:"000112345",micrCode:"110001001",amount:95000,drawerBank:"State Bank of India",drawerBranch:"Connaught Place",payeeName:"Delhi Exports",accountNumber:"11000011111",ifscCode:"SBIN0002345",chequeDate:"2026-05-01"},
+  {id:"c10",chequeNumber:"000123456",micrCode:"110002777",amount:180000,drawerBank:"HDFC Bank",drawerBranch:"Nehru Place",payeeName:"Infra Projects",accountNumber:"11000022222",ifscCode:"HDFC0002346",chequeDate:"2026-05-02"},
+];
+
+const INIT_INWARD=[
+  {id:"ic1",chequeNumber:"500001234",micrCode:"400001001",amount:80000,drawerBank:"HDFC Bank",payeeName:"Suresh Kumar",accountNumber:"40000011111",ifscCode:"HDFC0001001",chequeDate:"2026-05-07",destBranch:"Mumbai Central"},
+  {id:"ic2",chequeNumber:"500002345",micrCode:"400002002",amount:95000,drawerBank:"ICICI Bank",payeeName:"Ramesh Jain",accountNumber:"40000022222",ifscCode:"ICIC0002002",chequeDate:"2026-05-07",destBranch:"Mumbai Central"},
+  {id:"ic3",chequeNumber:"500003456",micrCode:"400003003",amount:60000,drawerBank:"Axis Bank",payeeName:"Priya Nair",accountNumber:"40000033333",ifscCode:"UTIB0003003",chequeDate:"2026-05-07",destBranch:"Mumbai Central"},
+  {id:"ic4",chequeNumber:"500004567",micrCode:"110004004",amount:120000,drawerBank:"State Bank of India",payeeName:"Arun Sharma",accountNumber:"11000044444",ifscCode:"SBIN0002345",chequeDate:"2026-05-07",destBranch:"Delhi Connaught"},
+  {id:"ic5",chequeNumber:"500005678",micrCode:"110005005",amount:70000,drawerBank:"Punjab National Bank",payeeName:"Meena Patel",accountNumber:"11000055555",ifscCode:"PUNB0002346",chequeDate:"2026-05-07",destBranch:"Delhi Connaught"},
+  {id:"ic6",chequeNumber:"500006789",micrCode:"600006006",amount:45000,drawerBank:"Indian Bank",payeeName:"Ravi Kumar",accountNumber:"60000066666",ifscCode:"IDIB0003456",chequeDate:"2026-05-07",destBranch:"Chennai Anna Nagar"},
+  {id:"ic7",chequeNumber:"500007890",micrCode:"600007007",amount:88000,drawerBank:"Canara Bank",payeeName:"Lakshmi Iyer",accountNumber:"60000077777",ifscCode:"CNRB0003457",chequeDate:"2026-05-07",destBranch:"Chennai Anna Nagar"},
+];
+
+const SAMPLE_USERS=[
+  {id:"u1",username:"maker1",fullName:"Rajesh Kumar",role:"MakerOutward",branch:"Mumbai Central",status:"Active",createdDate:"2026-01-15"},
+  {id:"u2",username:"checker1",fullName:"Priya Sharma",role:"CheckerOutward",branch:"Mumbai Central",status:"Active",createdDate:"2026-01-16"},
+  {id:"u3",username:"makerin1",fullName:"Suresh Nair",role:"MakerInward",branch:"Mumbai Central",status:"Active",createdDate:"2026-02-01"},
+  {id:"u4",username:"checkerin1",fullName:"Anita Patel",role:"CheckerInward",branch:"Mumbai Central",status:"Active",createdDate:"2026-02-02"},
+  {id:"u5",username:"maker2",fullName:"Vikram Singh",role:"MakerOutward",branch:"Delhi Connaught",status:"Active",createdDate:"2026-03-10"},
+  {id:"u6",username:"admin1",fullName:"System Admin",role:"Admin",branch:"Mumbai Central",status:"Active",createdDate:"2026-01-01"},
+];
+const SAMPLE_BANKS=[
+  {id:"b1",bankName:"State Bank of India",ifscPrefix:"SBIN",micrCity:"400",branches:142,status:"Active",addedDate:"2026-01-01"},
+  {id:"b2",bankName:"HDFC Bank",ifscPrefix:"HDFC",micrCity:"400",branches:98,status:"Active",addedDate:"2026-01-01"},
+  {id:"b3",bankName:"ICICI Bank",ifscPrefix:"ICIC",micrCity:"400",branches:76,status:"Active",addedDate:"2026-01-02"},
+  {id:"b4",bankName:"Axis Bank",ifscPrefix:"UTIB",micrCity:"400",branches:54,status:"Active",addedDate:"2026-01-03"},
+  {id:"b5",bankName:"Punjab National Bank",ifscPrefix:"PUNB",micrCity:"110",branches:38,status:"Active",addedDate:"2026-01-04"},
+  {id:"b6",bankName:"Canara Bank",ifscPrefix:"CNRB",micrCity:"600",branches:45,status:"Active",addedDate:"2026-01-05"},
+];
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let S={
+  currentUser:null,page:"login",
+  loginRole:"",loginUser:"",loginPass:"",loginBranch:"Mumbai Central",loginErr:"",
+  showScanPopup:false,
+  showReferModal:false,referModalChequeId:null,referModalNote:"",
+  // View-only modal for auto-approved cheques
+  showViewModal:false,viewModalChequeId:null,
+  scanForm:{batchName:"",date:new Date().toISOString().slice(0,10),expectedCount:"",expectedAmount:"",folderPath:""},
+  scanFormSubmitted:{},
+  cheques:[],scanDone:false,
+  repairIdx:0,repairEdits:{},repairRejectReason:"",
+  repairViewAll:false,
+  checkerIdx:0,checkerBatch:[],
+  batches:[],selectedBatches:[],demSentBatches:[],
+  inwardCheques:JSON.parse(JSON.stringify(INIT_INWARD)).map(c=>({...c,inwardStatus:null,batchId:null,repairStatus:null})),
+  bpxfParsed:false,
+  inwardRepairIdx:0,inwardRepairEdits:{},inwardRejectReason:"",batchAutoCreating:false,bpxfFiles:[],selectedBpxf:[],
+  inwardImgTab:{},
+  checkerInwardIdx:0,checkerInwardBatch:[],
+  selectedInward:[],
+  loading:false,loadingMsg:"",loadingSub:"",
+  tableState:{},
+  currentSession:null,
+  expandedBatch:null,
+  repairImgTab:{},
+  checkerImgTab:{},
+  generatedFiles:[],
+  users:[...SAMPLE_USERS],
+  banks:[...SAMPLE_BANKS],
+};
+
+// ════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════
+const fmt=n=>"₹"+Number(n).toLocaleString("en-IN");
+const esc=s=>String(s??'').replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const genId=()=>"b"+Date.now()+Math.random().toString(36).slice(2,5);
+
+function pill(st){
+  const map={
+    "Pending":"pill-pending","Flagged":"pill-mismatch","Repaired":"pill-repaired","Rejected":"pill-rejected",
+    "Approved":"pill-approved","In Batch":"pill-batch","DEM Sent":"pill-dem","Sent to NPCI":"pill-npci",
+    "NPCI Verified":"pill-npci","NPCI Rejected":"pill-rejected",
+    "Parsed":"pill-inward","SentForVerification":"pill-sent","MakerVerified":"pill-verified",
+    "MakerRejected":"pill-rejected","Verified":"pill-verified","Inward Rejected":"pill-rejected",
+    "CBS Processed":"pill-cbs","Created":"pill-created","Referred":"pill-referred",
+    "Active":"pill-approved","Inactive":"pill-rejected",
+    "Auto Approved":"pill-auto-approved",
+  };
+  const label={"SentForVerification":"Sent for Verification","Auto Approved":"Auto Approved"};
+  return `<span class="badge-pill ${map[st]||'pill-pending'}">${esc(label[st]||st)}</span>`;
+}
+
+function alert_(type,html){
+  const icons={info:"i",success:"✓",warning:"!",danger:"✕"};
+  return `<div class="alert alert-${type}"><span class="alert-icon">${icons[type]||"i"}</span><div>${html}</div></div>`;
+}
+
+// ── Image generation ──
+function chequeImgFront(ch){
+  const m=ch.micrCode||"";
+  const amt=Number(ch.amount||0).toLocaleString("en-IN");
+  const pn=esc(ch.payeeName||"");const db=esc(ch.drawerBank||"");
+  const dt=ch.chequeDate||"";const cn=esc(ch.chequeNumber||"");
+  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 200' style='width:100%;display:block'>
+    <rect width='480' height='200' fill='#f8fafc' rx='2'/>
+    <rect x='0' y='0' width='480' height='5' fill='#0a2540'/><rect x='0' y='195' width='480' height='5' fill='#0a2540'/>
+    <line x1='0' y1='5' x2='0' y2='195' stroke='#0a2540' stroke-width='3'/><line x1='477' y1='5' x2='477' y2='195' stroke='#0a2540' stroke-width='3'/>
+    <text x='16' y='24' font-family='IBM Plex Mono,monospace' font-size='10' fill='#0a2540' font-weight='600'>${db}</text>
+    <text x='16' y='38' font-family='IBM Plex Mono,monospace' font-size='8.5' fill='#64748b'>IFSC: ${esc(ch.ifscCode||"—")}</text>
+    <text x='462' y='24' font-family='IBM Plex Mono,monospace' font-size='10' fill='#334155' text-anchor='end'>Cheque No. ${cn}</text>
+    <text x='462' y='38' font-family='IBM Plex Mono,monospace' font-size='8.5' fill='#94a3b8' text-anchor='end'>Date: ${dt}</text>
+    <line x1='16' y1='48' x2='462' y2='48' stroke='#e2e8f0' stroke-width='0.8'/>
+    <text x='16' y='65' font-family='IBM Plex Mono,monospace' font-size='8' fill='#64748b'>PAY TO THE ORDER OF</text>
+    <text x='16' y='82' font-family='IBM Plex Mono,monospace' font-size='13' fill='#0f172a' font-weight='700'>${pn}</text>
+    <rect x='384' y='54' width='80' height='22' fill='none' stroke='#94a3b8' stroke-width='0.8' rx='1'/>
+    <text x='424' y='69' font-family='IBM Plex Mono,monospace' font-size='10' fill='#0a2540' text-anchor='middle' font-weight='700'>₹${amt}</text>
+    <text x='16' y='124' font-family='IBM Plex Mono,monospace' font-size='8' fill='#64748b'>A/C No: ${esc(ch.accountNumber||"—")}</text>
+    <line x1='300' y1='145' x2='462' y2='145' stroke='#334155' stroke-width='0.8'/>
+    <text x='380' y='156' font-family='IBM Plex Mono,monospace' font-size='7.5' fill='#64748b'>Authorised Signatory</text>
+    <rect x='0' y='168' width='480' height='27' fill='#f1f5f9'/>
+    <text x='16' y='186' font-family='IBM Plex Mono,monospace' font-size='13' fill='#0a2540' letter-spacing='2'>⑆${m}⑆</text>
+    <text x='462' y='186' font-family='IBM Plex Mono,monospace' font-size='8' fill='#94a3b8' text-anchor='end'>MICR BAND</text>
+  </svg>`;
+}
+function chequeImgBack(ch){
+  const cn=esc(ch.chequeNumber||"");
+  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 200' style='width:100%;display:block'>
+    <rect width='480' height='200' fill='#f0f4f8' rx='2'/>
+    <rect x='0' y='0' width='480' height='5' fill='#334155'/><rect x='0' y='195' width='480' height='5' fill='#334155'/>
+    <text x='240' y='24' font-family='IBM Plex Mono,monospace' font-size='10' fill='#475569' text-anchor='middle' font-weight='600'>REVERSE — ${cn}</text>
+    <line x1='16' y1='32' x2='462' y2='32' stroke='#d1d9e6' stroke-width='0.8'/>
+    <text x='16' y='52' font-family='IBM Plex Mono,monospace' font-size='8' fill='#94a3b8'>ENDORSEMENT AREA</text>
+    <line x1='16' y1='58' x2='462' y2='58' stroke='#d1d9e6' stroke-width='0.4'/>
+    <line x1='16' y1='74' x2='462' y2='74' stroke='#d1d9e6' stroke-width='0.4'/>
+    <line x1='16' y1='90' x2='462' y2='90' stroke='#d1d9e6' stroke-width='0.4'/>
+    <rect x='16' y='118' width='200' height='50' fill='none' stroke='#d1d9e6' stroke-width='0.8' rx='2'/>
+    <text x='116' y='138' font-family='IBM Plex Mono,monospace' font-size='8' fill='#94a3b8' text-anchor='middle'>COLLECTING BANK STAMP</text>
+    <rect x='260' y='118' width='200' height='50' fill='none' stroke='#d1d9e6' stroke-width='0.8' rx='2'/>
+    <text x='16' y='186' font-family='IBM Plex Mono,monospace' font-size='8' fill='#94a3b8'>CTS-2010 COMPLIANT</text>
+  </svg>`;
+}
+function chequeImgGrayscale(ch){
+  const m=ch.micrCode||"";const amt=Number(ch.amount||0).toLocaleString("en-IN");
+  const pn=esc(ch.payeeName||"");const db=esc(ch.drawerBank||"");
+  const dt=ch.chequeDate||"";const cn=esc(ch.chequeNumber||"");
+  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 200' style='width:100%;display:block'>
+    <rect width='480' height='200' fill='#e8e8e8' rx='2'/>
+    <rect x='0' y='0' width='480' height='5' fill='#333'/><rect x='0' y='195' width='480' height='5' fill='#333'/>
+    <text x='16' y='24' font-family='IBM Plex Mono,monospace' font-size='10' fill='#222' font-weight='600'>${db}</text>
+    <text x='462' y='24' font-family='IBM Plex Mono,monospace' font-size='10' fill='#444' text-anchor='end'>Cheque No. ${cn}</text>
+    <text x='462' y='38' font-family='IBM Plex Mono,monospace' font-size='8.5' fill='#888' text-anchor='end'>Date: ${dt}</text>
+    <text x='16' y='82' font-family='IBM Plex Mono,monospace' font-size='13' fill='#111' font-weight='700'>${pn}</text>
+    <rect x='384' y='54' width='80' height='22' fill='none' stroke='#999' stroke-width='0.8' rx='1'/>
+    <text x='424' y='69' font-family='IBM Plex Mono,monospace' font-size='10' fill='#222' text-anchor='middle' font-weight='700'>₹${amt}</text>
+    <text x='16' y='124' font-family='IBM Plex Mono,monospace' font-size='8' fill='#555'>A/C No: ${esc(ch.accountNumber||"—")}</text>
+    <rect x='0' y='168' width='480' height='27' fill='#d0d0d0'/>
+    <text x='16' y='186' font-family='IBM Plex Mono,monospace' font-size='13' fill='#111' letter-spacing='2'>⑆${m}⑆</text>
+  </svg>`;
+}
+
+const IMG_TABS=[{id:"front",label:"Front"},{id:"back",label:"Back"},{id:"gray",label:"Grayscale"}];
+
+function imgTabsHTML(stateKey,chId,currentTab){
+  const tab=currentTab||"front";
+  const ch=getChqById(chId);
+  return `<div class="img-viewer-tabs">
+    ${IMG_TABS.map(t=>`<div class="img-tab ${tab===t.id?"active":""}" onclick="setImgTab('${stateKey}','${chId}','${t.id}')">${t.label}</div>`).join("")}
+  </div>
+  <div style="padding:12px 16px;background:var(--surface)">
+    <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+      ${tab==="front"?chequeImgFront(ch):tab==="back"?chequeImgBack(ch):chequeImgGrayscale(ch)}
+    </div>
+  </div>`;
+}
+
+function getChqById(id){
+  return S.cheques.find(c=>c.id===id)||S.inwardCheques.find(c=>c.id===id)||{};
+}
+function setImgTab(stateKey,chId,tab){
+  if(stateKey==="repair")S.repairImgTab[chId]=tab;
+  else if(stateKey==="checker")S.checkerImgTab[chId]=tab;
+  else if(stateKey==="inward")S.inwardImgTab[chId]=tab;
+  render();
+}
+function sigSVG(variant){
+  const paths=["M 10 40 C 30 20, 50 10, 80 30 C 110 50, 130 60, 160 35","M 10 45 Q 40 15 70 35 T 130 30 T 190 40","M 10 42 C 40 10, 80 55, 110 30 C 140 10, 170 50, 200 38"];
+  return `<svg viewBox='0 0 210 60' xmlns='http://www.w3.org/2000/svg' style='width:100%;height:60px'>
+    <rect width='210' height='60' fill='#f8fafc'/>
+    <path d='${paths[variant%3]}' fill='none' stroke='#1e293b' stroke-width='1.8' stroke-linecap='round'/>
+  </svg>`;
+}
+
+// ════════════════════════════════════════════════════
+// SMART TABLE with date filter + sorting + pagination
+// ════════════════════════════════════════════════════
+function smartTable(key,cols,rows,opts={}){
+  if(!S.tableState[key])S.tableState[key]={search:"",filter:"",page:1,sortCol:null,sortDir:"asc",dateFrom:"",dateTo:""};
+  const ts=S.tableState[key];
+  const{emptyMsg="No records found.",searchPlaceholder="Search...",filterKey=null,filterLabel="All",filterOptions=[],hideControls=false,dateField=null}=opts;
+
+  let filtered=rows;
+
+  // Search
+  if(ts.search){const q=ts.search.toLowerCase();filtered=filtered.filter(r=>cols.some(c=>!c.render&&String(r[c.key]??'').toLowerCase().includes(q)));}
+
+  // Status filter
+  if(ts.filter&&filterKey)filtered=filtered.filter(r=>String(r[filterKey]??'')==ts.filter);
+
+  // Date range filter
+  if(dateField){
+    if(ts.dateFrom)filtered=filtered.filter(r=>{const d=r[dateField]||"";return d>=ts.dateFrom;});
+    if(ts.dateTo)filtered=filtered.filter(r=>{const d=r[dateField]||"";return d<=ts.dateTo;});
+  }
+
+  // Sorting
+  if(ts.sortCol){
+    const dir=ts.sortDir==="asc"?1:-1;
+    filtered=[...filtered].sort((a,b)=>{
+      const av=String(a[ts.sortCol]??'');const bv=String(b[ts.sortCol]??'');
+      return av.localeCompare(bv,undefined,{numeric:true})*dir;
+    });
+  }
+
+  const total=filtered.length;
+  const totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(ts.page>totalPages)ts.page=totalPages;
+  const start=(ts.page-1)*PAGE_SIZE;
+  const pageRows=filtered.slice(start,start+PAGE_SIZE);
+
+  const head=cols.map(c=>{
+    const sortable=c.sortable!==false&&c.key&&!c.render;
+    const isActive=ts.sortCol===c.key;
+    const icon=isActive?(ts.sortDir==="asc"?"▲":"▼"):"⇅";
+    return `<th class="${sortable?"sortable":""} ${isActive?(ts.sortDir==="asc"?"sort-asc":"sort-desc"):""}"
+      ${sortable?`onclick="setSort('${key}','${c.key}')"`:""}>${esc(c.label)}${sortable?`<span class="sort-icon">${icon}</span>`:""}
+    </th>`;
+  }).join("");
+
+  const body=pageRows.length===0
+    ?`<tr class="empty-row"><td colspan="${cols.length}">${esc(emptyMsg)}</td></tr>`
+    :pageRows.map(r=>`<tr class="${r._rowClass||''}">${cols.map(c=>`<td class="${c.mono?"td-mono":""}">${c.render?c.render(r):esc(r[c.key]??"")}</td>`).join("")}</tr>`).join("");
+
+  let filterHTML="";
+  if(filterOptions.length){
+    filterHTML=`<select class="tbl-filter" onchange="setTF('${key}',this.value)"><option value="">${esc(filterLabel)}</option>
+      ${filterOptions.map(o=>`<option value="${esc(o.value)}" ${ts.filter===o.value?"selected":""}>${esc(o.label)}</option>`).join("")}
+    </select>`;
+  }
+
+  let dateHTML="";
+  if(dateField){
+    dateHTML=`<span class="tbl-date-label">From</span><input type="date" class="tbl-date" value="${esc(ts.dateFrom||"")}" onchange="setTDFrom('${key}',this.value)"/>
+    <span class="tbl-date-label">To</span><input type="date" class="tbl-date" value="${esc(ts.dateTo||"")}" onchange="setTDTo('${key}',this.value)"/>
+    ${ts.dateFrom||ts.dateTo?`<button class="btn btn-secondary btn-xs" onclick="clearTDRange('${key}')">Clear</button>`:""}`;
+  }
+
+  let pgHTML="";
+  if(totalPages>1){
+    let btns=`<button class="pg-btn" ${ts.page===1?"disabled":""} onclick="setTP('${key}',${ts.page-1})">&#8249;</button>`;
+    for(let i=1;i<=totalPages;i++){
+      if(totalPages<=7||i===1||i===totalPages||Math.abs(i-ts.page)<=1)
+        btns+=`<button class="pg-btn ${i===ts.page?"active":""}" onclick="setTP('${key}',${i})">${i}</button>`;
+      else if(Math.abs(i-ts.page)===2)btns+=`<span style="padding:0 4px;color:#cbd5e1">…</span>`;
+    }
+    btns+=`<button class="pg-btn" ${ts.page===totalPages?"disabled":""} onclick="setTP('${key}',${ts.page+1})">&#8250;</button>`;
+    pgHTML=`<div class="pagination">${btns}<span class="pg-info">Page ${ts.page}/${totalPages} &nbsp;·&nbsp; ${total} record${total!==1?"s":""}</span></div>`;
+  }
+
+  const ctrlHTML=hideControls?"":
+    `<div class="tbl-controls">
+      <input class="tbl-search" type="text" placeholder="${esc(searchPlaceholder)}" value="${esc(ts.search)}" oninput="setTS('${key}',this.value)"/>
+      ${filterHTML}${dateHTML}
+      <span class="tbl-count">${total}/${rows.length}</span>
+    </div>`;
+
+  return `<div>${ctrlHTML}<div class="tbl-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${pgHTML}</div>`;
+}
+
+// ════════════════════════════════════════════════════
+// LAYOUT
+// ════════════════════════════════════════════════════
+function getSidebarModules(){
+  const role=S.currentUser?.role;
+  if(isAdmin(role))return[];
+  return ALL_MODULES.filter(m=>m.roles.includes(role));
+}
+function getAdjacent(){
+  const a=getSidebarModules();const idx=a.findIndex(m=>m.id===S.page);
+  return{prev:idx>0?a[idx-1]:null,next:idx>=0&&idx<a.length-1?a[idx+1]:null};
+}
+
+function sidebar(){
+  const role=S.currentUser?.role;
+  if(isAdmin(role)){
+    return `<div class="sidebar">
+      <div class="sidebar-section">Admin Panel</div>
+      <div class="sidebar-item ${S.page==='dashboard'?"active":""}" onclick="nav('dashboard')"><div class="sidebar-step">D</div>Dashboard</div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section">Administration</div>
+      ${ADMIN_MODULES.map(m=>`<div class="sidebar-item ${S.page===m.id?"active":""}" onclick="nav('${m.id}')"><div class="sidebar-step">${m.icon}</div>${esc(m.label)}</div>`).join("")}
+    </div>`;
+  }
+  const modules=ALL_MODULES.filter(m=>m.roles.includes(role));
+  return `<div class="sidebar">
+    <div class="sidebar-section">Navigation</div>
+    <div class="sidebar-item ${S.page==='dashboard'?"active":""}" onclick="nav('dashboard')"><div class="sidebar-step">D</div>Dashboard</div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">Pipeline Steps</div>
+    ${ALL_MODULES.map(m=>{
+      const isAcc=m.roles.includes(role);
+      const isActive=S.page===m.id;
+      if(!isAcc)return `<div class="sidebar-item locked"><div class="sidebar-step">${m.step}</div>${esc(m.label)}</div>`;
+      return `<div class="sidebar-item ${isActive?"active":""}" onclick="nav('${m.id}')"><div class="sidebar-step">${m.step}</div>${esc(m.label)}</div>`;
+    }).join("")}
+  </div>`;
+}
+
+function topbar(){
+  const u=S.currentUser;const sess=S.currentSession;
+  return `<div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+      <div><div class="topbar-title">Cheque Truncation System</div><div class="topbar-subtitle">NPCI · CTS Grid Processing</div></div>
+    </div>
+    <div class="topbar-right">
+      ${sess?`<div class="topbar-session">${esc(sess.id)} &nbsp;|&nbsp; ${esc(sess.timeRange)} &nbsp;|&nbsp; ${esc(sess.date)}</div>`:""}
+      <div class="topbar-user">
+        <div><div class="topbar-user-name">${esc(u.fullName||u.username)}</div><div class="topbar-user-branch">${esc(u.branch)}</div></div>
+        <span class="role-tag role-${esc(u.role)}">${esc(ROLE_LABELS[u.role]||u.role)}</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </div>`;
+}
+
+function pageHeader(title,sub){
+  const{prev,next}=getAdjacent();
+  return `<div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-hdr-breadcrumb">CTS / ${esc(title)}</div>
+      <h2>${esc(title)}</h2>
+      ${sub?`<p>${esc(sub)}</p>`:""}
+    </div>
+    <div class="d-flex gap-2 align-center">
+      ${prev?`<button class="btn btn-secondary btn-sm" onclick="nav('${prev.id}')">&#8592; ${esc(prev.label)}</button>`:""}
+      ${next?`<button class="btn btn-primary btn-sm" onclick="nav('${next.id}')">${esc(next.label)} &#8594;</button>`:""}
+    </div>
+  </div>`;
+}
+
+function loadingOverlay(){
+  if(!S.loading)return "";
+  return `<div class="loading-overlay"><div class="loading-card"><div class="spinner"></div><div class="loading-title">${esc(S.loadingMsg||"Processing...")}</div><div class="loading-sub">${esc(S.loadingSub||"Please wait")}</div></div></div>`;
+}
+
+function scanPopupHTML(){
+  if(!S.showScanPopup)return "";
+  const f=S.scanForm;
+  return `<div class="modal-overlay" onclick="if(event.target===this){S.showScanPopup=false;render()}">
+    <div class="modal-box">
+      <div class="modal-hdr"><h3>New Scan Session</h3><button class="modal-close" onclick="S.showScanPopup=false;render()">&#10005;</button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-6"><div class="form-group"><label class="form-label">Batch Reference</label><input type="text" class="form-control" placeholder="e.g. BATCH-MUM-001" value="${esc(f.batchName)}" oninput="S.scanForm.batchName=this.value"/></div></div>
+          <div class="col-6"><div class="form-group"><label class="form-label">Processing Date</label><input type="date" class="form-control" value="${esc(f.date)}" oninput="S.scanForm.date=this.value"/></div></div>
+          <div class="col-6"><div class="form-group"><label class="form-label">Expected Cheque Count</label><input type="number" class="form-control" placeholder="e.g. 10" value="${esc(f.expectedCount)}" oninput="S.scanForm.expectedCount=this.value"/></div></div>
+          <div class="col-6"><div class="form-group"><label class="form-label">Expected Amount (INR)</label><input type="number" class="form-control" placeholder="e.g. 1500000" value="${esc(f.expectedAmount)}" oninput="S.scanForm.expectedAmount=this.value"/></div></div>
+          <div class="col-12"><div class="form-group"><label class="form-label">Source Folder Path</label><input type="text" class="form-control text-mono" placeholder="/cts/incoming/2026-05-07/" value="${esc(f.folderPath)}" oninput="S.scanForm.folderPath=this.value"/></div></div>
+        </div>
+        ${alert_("info","Scanner will automatically detect IQA and MICR validation. Cheques with no IQA/MICR issues will be <strong>Auto Approved</strong>.")}
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="S.showScanPopup=false;render()">Cancel</button>
+        <button class="btn btn-primary" onclick="startScan()">Initiate Scan</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// Refer Note Modal
+function referModalHTML(){
+  if(!S.showReferModal)return "";
+  const ch=S.cheques.find(c=>c.id===S.referModalChequeId)||{};
+  return `<div class="refer-modal" onclick="if(event.target===this){S.showReferModal=false;render()}">
+    <div class="refer-modal-box">
+      <div class="modal-hdr"><h3>Refer to Maker</h3><button class="modal-close" onclick="S.showReferModal=false;render()">&#10005;</button></div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--text-mid);margin-bottom:16px">
+          Referring cheque <strong>${esc(ch.chequeNumber||"")}</strong> — <em>${esc(ch.payeeName||"")}</em> back to Maker Outward for re-verification.
+        </div>
+        <div class="form-group">
+          <label class="form-label">Note for Maker <span style="font-weight:400;opacity:.6">(optional)</span></label>
+          <textarea class="form-control" rows="3" placeholder="e.g. Signature unclear, please re-verify against CBS record" oninput="S.referModalNote=this.value" style="resize:vertical">${esc(S.referModalNote)}</textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="S.showReferModal=false;render()">Cancel</button>
+        <button class="btn btn-refer" onclick="confirmRefer()">Send to Maker</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// View-only modal for Auto Approved cheques
+function viewModalHTML(){
+  if(!S.showViewModal)return "";
+  const ch=getChqById(S.viewModalChequeId)||{};
+  const imgTab=S.checkerImgTab[ch.id]||"front";
+  return `<div class="modal-overlay" onclick="if(event.target===this){S.showViewModal=false;render()}">
+    <div class="modal-box" style="max-width:760px">
+      <div class="modal-hdr">
+        <h3>Cheque View — ${esc(ch.chequeNumber||"")} <span class="badge-pill pill-auto-approved" style="margin-left:8px">Auto Approved</span></h3>
+        <button class="modal-close" onclick="S.showViewModal=false;render()">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--radius);padding:10px 14px;font-size:12px;color:#1e40af;margin-bottom:16px;font-weight:600">
+          ✓ This cheque was automatically approved — IQA Pass, MICR Pass. No manual review required.
+        </div>
+        <div class="img-viewer-tabs" style="border-radius:var(--radius) var(--radius) 0 0;overflow:hidden">
+          ${IMG_TABS.map(t=>`<div class="img-tab ${imgTab===t.id?"active":""}" onclick="setImgTab('checker','${ch.id}','${t.id}');S.showViewModal=true">${t.label}</div>`).join("")}
+        </div>
+        <div style="border:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius);overflow:hidden;margin-bottom:16px">
+          ${imgTab==="front"?chequeImgFront(ch):imgTab==="back"?chequeImgBack(ch):chequeImgGrayscale(ch)}
+        </div>
+        <div class="detail-grid">
+          ${[["Cheque No.",ch.chequeNumber],["Payee Name",ch.payeeName],["Drawer Bank",ch.drawerBank],["Amount",fmt(ch.amount||0)],["Date",ch.chequeDate],["Account No.",ch.accountNumber],["IFSC",ch.ifscCode],["MICR",ch.micrCode],["IQA Status","Pass"],["MICR Status","Pass"]].map(([k,v])=>`<div class="detail-row-item"><span class="detail-key">${k}</span><span class="detail-val">${esc(String(v||"—"))}</span></div>`).join("")}
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" onclick="S.showViewModal=false;render()">Close</button></div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// ACTIONS
+// ════════════════════════════════════════════════════
+function nav(p){S.page=p;S.selectedBatches=[];S.selectedInward=[];S.expandedBatch=null;render();}
+function setTS(k,v){if(!S.tableState[k])S.tableState[k]={search:"",filter:"",page:1,sortCol:null,sortDir:"asc",dateFrom:"",dateTo:""};S.tableState[k].search=v;S.tableState[k].page=1;render();}
+function setTF(k,v){if(!S.tableState[k])S.tableState[k]={search:"",filter:"",page:1,sortCol:null,sortDir:"asc",dateFrom:"",dateTo:""};S.tableState[k].filter=v;S.tableState[k].page=1;render();}
+function setTP(k,p){if(!S.tableState[k])S.tableState[k]={search:"",filter:"",page:1,sortCol:null,sortDir:"asc",dateFrom:"",dateTo:""};S.tableState[k].page=p;render();}
+function setSort(k,col){
+  if(!S.tableState[k])S.tableState[k]={search:"",filter:"",page:1,sortCol:null,sortDir:"asc",dateFrom:"",dateTo:""};
+  if(S.tableState[k].sortCol===col)S.tableState[k].sortDir=S.tableState[k].sortDir==="asc"?"desc":"asc";
+  else{S.tableState[k].sortCol=col;S.tableState[k].sortDir="asc";}
+  S.tableState[k].page=1;render();
+}
+function setTDFrom(k,v){if(!S.tableState[k])S.tableState[k]={search:"",filter:"",page:1,sortCol:null,sortDir:"asc",dateFrom:"",dateTo:""};S.tableState[k].dateFrom=v;S.tableState[k].page=1;render();}
+function setTDTo(k,v){if(!S.tableState[k])S.tableState[k]={search:"",filter:"",page:1,sortCol:null,sortDir:"asc",dateFrom:"",dateTo:""};S.tableState[k].dateTo=v;S.tableState[k].page=1;render();}
+function clearTDRange(k){if(!S.tableState[k])return;S.tableState[k].dateFrom="";S.tableState[k].dateTo="";S.tableState[k].page=1;render();}
+
+function doLogin(){
+  const uname=S.loginUser.trim(),role=S.loginRole,branch=S.loginBranch||"Mumbai Central";
+  if(!role){S.loginErr="Select a role to continue.";render();return;}
+  if(!uname){S.loginErr="Username is required.";render();return;}
+  S.loading=true;S.loadingMsg="Authenticating";S.loadingSub="Verifying credentials";render();
+  setTimeout(()=>{
+    const fullName=uname.charAt(0).toUpperCase()+uname.slice(1).replace(/[._]/g," ");
+    S.currentUser={role,username:uname,fullName,branch};
+    if(!S.currentSession){
+      const now=new Date();const hr=now.getHours();
+      const sess=hr<11?CTS_SESSIONS[0]:hr<14?CTS_SESSIONS[1]:CTS_SESSIONS[2];
+      S.currentSession={...sess,date:now.toISOString().slice(0,10)};
+    }
+    S.loginErr="";S.page="dashboard";S.loading=false;render();
+  },900);
+}
+function logout(){
+  S.loading=true;S.loadingMsg="Signing Out";S.loadingSub="Clearing session";render();
+  setTimeout(()=>{Object.assign(S,{currentUser:null,page:"login",loginUser:"",loginPass:"",loginRole:"",loading:false});render();},500);
+}
+
+function openScanPopup(){S.showScanPopup=true;render();}
+
+function startScan(){
+  const expected=parseInt(S.scanForm.expectedCount)||0;
+  S.scanFormSubmitted={...S.scanForm,expectedCountNum:expected,expectedAmountNum:parseFloat(S.scanForm.expectedAmount)||0};
+  S.showScanPopup=false;
+  S.loading=true;S.loadingMsg="Scanning Folder";S.loadingSub="Reading XML image references...";render();
+  setTimeout(()=>{
+    S.loadingSub="Running IQA validation...";render();
+    setTimeout(()=>{
+      S.loadingSub="Reading MICR bands...";render();
+      setTimeout(()=>{
+        const pool=CHEQUE_POOL;
+        const count=expected>0?Math.min(expected,pool.length):pool.length;
+        S.cheques=pool.slice(0,count).map((c,i)=>{
+          const iqaS=SCANNER_STATUSES[i%SCANNER_STATUSES.length].iqaStatus;
+          const micrS=SCANNER_STATUSES[i%SCANNER_STATUSES.length].micrStatus;
+          // Auto-approve if both pass
+          const autoApproved=iqaS==="pass"&&micrS==="pass";
+          return{
+            ...c,
+            status:autoApproved?"Auto Approved":"Pending",
+            repairStatus:null,
+            checkerStatus:autoApproved?"Auto Approved":null,
+            batchId:null,editedFields:{},
+            iqaStatus:iqaS,micrStatus:micrS,
+            referredToMaker:false,referNote:"",
+            autoApproved,
+          };
+        });
+        S.scanDone=true;S.repairIdx=0;
+        S.loading=false;S.page="scan";render();
+      },600);
+    },500);
+  },700);
+}
+
+// Repair
+function repairSetEdit(id,field,val){
+  if(!S.repairEdits[id])S.repairEdits[id]={};
+  S.repairEdits[id][field]=val;
+  S.cheques=S.cheques.map(c=>{
+    if(c.id!==id)return c;
+    const ef=c.editedFields||{};ef[field]=true;
+    return{...c,editedFields:ef};
+  });
+}
+function repairSave(id){
+  const edits=S.repairEdits[id];
+  S.loading=true;S.loadingMsg="Saving Changes";S.loadingSub="Updating cheque record";render();
+  setTimeout(()=>{
+    S.cheques=S.cheques.map(c=>{
+      if(c.id!==id)return c;
+      const updated={...c};
+      if(edits)Object.keys(edits).forEach(k=>{if(edits[k]!==undefined)updated[k]=edits[k];});
+      updated.repairStatus="Repaired";updated.referredToMaker=false;
+      return updated;
+    });
+    delete S.repairEdits[id];
+    const failed=S.cheques.filter(c=>needsRepair(c));
+    const cur=failed.findIndex(c=>c.id===id);
+    if(cur<failed.length-1)S.repairIdx=S.cheques.findIndex(c=>c.id===failed[cur+1].id);
+    S.loading=false;render();
+  },400);
+}
+function repairReject(id){
+  const reason=S.repairRejectReason||"not_specified";
+  S.cheques=S.cheques.map(c=>c.id===id?{...c,repairStatus:"Rejected",status:"Rejected",rejectReason:reason}:c);
+  S.repairRejectReason="";
+  const failed=S.cheques.filter(c=>needsRepair(c));
+  const cur=failed.findIndex(c=>c.id===id);
+  if(cur<failed.length-1)S.repairIdx=S.cheques.findIndex(c=>c.id===failed[cur+1]?.id);
+  render();
+}
+function repairSkip(id){
+  const failed=S.cheques.filter(c=>needsRepair(c));
+  const cur=failed.findIndex(c=>c.id===id);
+  if(cur<failed.length-1)S.repairIdx=S.cheques.findIndex(c=>c.id===failed[cur+1].id);
+  else if(failed.length>0)S.repairIdx=S.cheques.findIndex(c=>c.id===failed[0].id);
+  render();
+}
+function repairGoTo(idx){S.repairIdx=idx;render();}
+function needsRepair(c){return(c.iqaStatus==="fail"||c.micrStatus==="fail")&&c.repairStatus!=="Repaired"&&c.repairStatus!=="Rejected"&&!c.autoApproved;}
+
+// Checker outward — ONLY show non-auto-approved cheques in carousel
+function buildCheckerBatch(){
+  // Auto-approved cheques excluded from carousel; only manual-review needed
+  S.checkerBatch=S.cheques.filter(c=>!c.autoApproved&&c.status!=="Rejected"&&c.repairStatus!=="Rejected");
+  S.checkerIdx=0;
+}
+
+// Open refer modal
+function openReferModal(id){
+  S.showReferModal=true;S.referModalChequeId=id;S.referModalNote="";render();
+}
+function confirmRefer(){
+  const id=S.referModalChequeId;
+  const note=S.referModalNote||"Please re-verify this cheque.";
+  S.cheques=S.cheques.map(c=>c.id===id?{...c,checkerStatus:"Referred",status:"Referred",referredToMaker:true,referNote:note,repairStatus:null}:c);
+  delete S.repairEdits[id];
+  S.showReferModal=false;S.referModalChequeId=null;S.referModalNote="";
+  const batch=S.checkerBatch.map(b=>S.cheques.find(c=>c.id===b.id)||b);
+  if(S.checkerIdx<batch.length-1)S.checkerIdx++;
+  render();
+}
+
+function checkerApprove(id){
+  S.cheques=S.cheques.map(c=>c.id===id?{...c,checkerStatus:"Approved",status:"Approved"}:c);
+  const batch=S.checkerBatch.map(b=>S.cheques.find(c=>c.id===b.id)||b);
+  if(S.checkerIdx<batch.length-1){S.checkerIdx++;render();}
+  else{S.checkerIdx=batch.length;render();tryAutoCreateBatch();}
+}
+function checkerReject(id){
+  S.cheques=S.cheques.map(c=>c.id===id?{...c,checkerStatus:"Rejected",status:"Rejected"}:c);
+  const batch=S.checkerBatch.map(b=>S.cheques.find(c=>c.id===b.id)||b);
+  if(S.checkerIdx<batch.length-1){S.checkerIdx++;render();}
+  else{S.checkerIdx=batch.length;render();tryAutoCreateBatch();}
+}
+function checkerGoTo(i){
+  S.checkerIdx=i;render();
+  if(i>=S.checkerBatch.length)tryAutoCreateBatch();
+}
+function openViewModal(id){S.showViewModal=true;S.viewModalChequeId=id;render();}
+
+function tryAutoCreateBatch(){
+  const approved=S.cheques.filter(c=>(c.checkerStatus==="Approved"||c.checkerStatus==="Auto Approved")&&!c.batchId);
+  if(approved.length>0&&!S.batchAutoCreating){
+    S.batchAutoCreating=true;
+    setTimeout(()=>{S.batchAutoCreating=false;createBatchAndSend();},600);
+  }
+}
+
+function createBatchAndSend(){
+  const approved=S.cheques.filter(c=>(c.checkerStatus==="Approved"||c.checkerStatus==="Auto Approved")&&!c.batchId);
+  if(!approved.length)return;
+  const total=approved.reduce((s,c)=>s+Number(c.amount),0);
+  const sess=S.currentSession;
+  const batch={
+    id:genId(),batchNumber:"B"+Date.now().toString().slice(-6),
+    createdBy:S.currentUser.username,createdAt:new Date().toISOString(),
+    chequeCount:approved.length,totalAmount:total,status:"Created",
+    chequeIds:approved.map(c=>c.id),
+    sessionId:sess?.id||null,sessionLabel:sess?.label||"—",
+    sessionDate:sess?.date||null,branch:S.currentUser.branch,
+  };
+  S.batches.push(batch);
+  S.cheques=S.cheques.map(c=>approved.find(a=>a.id===c.id)?{...c,batchId:batch.id,status:"In Batch"}:c);
+  S.batchAutoCreating=false;render();
+}
+
+function toggleBatch(id){S.selectedBatches=S.selectedBatches.includes(id)?S.selectedBatches.filter(x=>x!==id):[...S.selectedBatches,id];render();}
+function toggleAllDemBatches(){
+  const ids=S.batches.filter(b=>b.status==="Created").map(b=>b.id);
+  S.selectedBatches=S.selectedBatches.length===ids.length&&ids.length>0?[]:ids;render();
+}
+function demSendCXF(){
+  const ids=S.selectedBatches.filter(id=>S.batches.find(b=>b.id===id&&b.status==="Created"));
+  if(!ids.length)return;
+  S.loading=true;S.loadingMsg="Generating CXF.xml";S.loadingSub="Packaging batch data";render();
+  setTimeout(()=>{
+    S.loadingMsg="Transmitting to NPCI Grid";S.loadingSub="Sending via DEM channel";render();
+    setTimeout(()=>{
+      S.demSentBatches=[...new Set([...S.demSentBatches,...ids])];
+      S.batches=S.batches.map(b=>ids.includes(b.id)?{...b,status:"DEM Sent",demSentAt:new Date().toISOString()}:b);
+      const cIds=S.batches.filter(b=>ids.includes(b.id)).flatMap(b=>b.chequeIds);
+      S.cheques=S.cheques.map(c=>cIds.includes(c.id)?{...c,status:"DEM Sent"}:c);
+      S.selectedBatches=[];S.loading=false;render();
+      setTimeout(()=>{
+        S.loading=true;S.loadingMsg="NPCI Grid Processing";S.loadingSub="Awaiting verification response";render();
+        setTimeout(()=>{
+          S.batches=S.batches.map(b=>ids.includes(b.id)?{...b,status:"NPCI Verified",npciVerifiedAt:new Date().toISOString()}:b);
+          S.cheques=S.cheques.map(c=>cIds.includes(c.id)?{...c,status:"NPCI Verified"}:c);
+          S.loadingMsg="Generating BPXF.xml";S.loadingSub="Preparing inward file";render();
+          setTimeout(()=>{
+            const bpxfBatches=S.batches.filter(b=>ids.includes(b.id));
+            bpxfBatches.forEach(batch=>{
+              const batchCheques=S.cheques.filter(c=>batch.chequeIds.includes(c.id));
+              batchCheques.forEach(oc=>{
+                const already=S.inwardCheques.some(ic=>ic.chequeNumber===oc.chequeNumber||ic.sourceOutwardId===oc.id);
+                if(!already){
+                  S.inwardCheques.push({
+                    id:"ic_"+oc.id,chequeNumber:oc.chequeNumber,micrCode:oc.micrCode,
+                    amount:oc.amount,drawerBank:oc.drawerBank,payeeName:oc.payeeName,
+                    accountNumber:oc.accountNumber,ifscCode:oc.ifscCode,chequeDate:oc.chequeDate,
+                    destBranch:batch.branch,batchId:batch.id,batchNumber:batch.batchNumber,
+                    inwardStatus:null,repairStatus:null,sourceOutwardId:oc.id,
+                    iqaStatus:SCANNER_STATUSES[Math.floor(Math.random()*10)].iqaStatus,
+                    micrStatus:SCANNER_STATUSES[Math.floor(Math.random()*10)].micrStatus,
+                  });
+                }
+              });
+              const alreadyFile=S.bpxfFiles.some(f=>f.batchId===batch.id);
+              if(!alreadyFile){
+                S.bpxfFiles.push({
+                  id:"bpxf_"+batch.id,
+                  filename:"BPXF_"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"_"+batch.batchNumber+".xml",
+                  batchId:batch.id,batchNumber:batch.batchNumber,
+                  branch:batch.branch,chequeCount:batch.chequeCount,
+                  totalAmount:batch.totalAmount,
+                  generatedAt:new Date().toISOString(),status:"Ready",
+                });
+              }
+            });
+            S.loading=false;render();
+          },800);
+        },1400);
+      },800);
+    },1000);
+  },700);
+}
+
+function toggleBpxfFile(id){S.selectedBpxf=S.selectedBpxf.includes(id)?S.selectedBpxf.filter(x=>x!==id):[...S.selectedBpxf,id];render();}
+function toggleAllBpxf(){
+  const ready=S.bpxfFiles.filter(f=>f.status==="Ready").map(f=>f.id);
+  S.selectedBpxf=S.selectedBpxf.length===ready.length&&ready.length>0?[]:ready;render();
+}
+function parseBPXF(){
+  const fileIds=S.selectedBpxf.filter(id=>S.bpxfFiles.find(f=>f.id===id&&f.status==="Ready"));
+  if(!fileIds.length)return;
+  S.loading=true;S.loadingMsg="Parsing BPXF Files";S.loadingSub="Extracting inward records";render();
+  setTimeout(()=>{
+    const batchIds=fileIds.map(fid=>{const f=S.bpxfFiles.find(x=>x.id===fid);return f?f.batchId:null;}).filter(Boolean);
+    S.inwardCheques=S.inwardCheques.map(c=>batchIds.includes(c.batchId)&&!c.inwardStatus?{...c,inwardStatus:"Parsed"}:c);
+    S.bpxfFiles=S.bpxfFiles.map(f=>fileIds.includes(f.id)?{...f,status:"Parsed",parsedAt:new Date().toISOString()}:f);
+    if(S.bpxfFiles.some(f=>f.status==="Parsed"))S.bpxfParsed=true;
+    S.inwardRepairIdx=0;S.selectedBpxf=[];S.loading=false;render();
+  },1000);
+}
+
+function inwardRepairSetEdit(id,val){if(!S.inwardRepairEdits[id])S.inwardRepairEdits[id]={};S.inwardRepairEdits[id].micrCode=val;}
+function inwardRepairSave(id){
+  const edits=S.inwardRepairEdits[id];
+  S.loading=true;S.loadingMsg="Saving MICR Correction";render();
+  setTimeout(()=>{
+    S.inwardCheques=S.inwardCheques.map(c=>{
+      if(c.id!==id)return c;
+      const updated={...c,repairStatus:"Repaired",repairReason:S.inwardRejectReason||""};
+      if(edits&&edits.micrCode!==undefined)updated.micrCode=edits.micrCode;
+      return updated;
+    });
+    delete S.inwardRepairEdits[id];S.inwardRejectReason="";
+    const pool=S.inwardCheques.filter(c=>c.inwardStatus==="Parsed"||c.repairStatus==="Repaired"||c.inwardStatus==="MakerRejected");
+    const cur=pool.findIndex(c=>c.id===id);
+    if(cur<pool.length-1)S.inwardRepairIdx=cur+1;
+    S.loading=false;render();
+  },400);
+}
+function inwardRepairReject(id){
+  S.inwardCheques=S.inwardCheques.map(c=>c.id===id?{...c,repairStatus:"Rejected",inwardStatus:"MakerRejected",rejectReason:S.inwardRejectReason||""}:c);
+  const pool=S.inwardCheques.filter(c=>c.inwardStatus==="Parsed"||c.repairStatus==="Repaired"||c.inwardStatus==="MakerRejected");
+  const cur=pool.findIndex(c=>c.id===id);
+  if(cur<pool.length-1)S.inwardRepairIdx=cur+1;
+  S.inwardRejectReason="";render();
+}
+function inwardRepairGoTo(i){S.inwardRepairIdx=i;render();}
+
+function sendToCheckerInward(){
+  const ready=S.inwardCheques.filter(c=>c.inwardStatus==="Parsed"&&c.repairStatus!=="Rejected");
+  if(!ready.length)return;
+  S.loading=true;S.loadingMsg="Routing to Checker Inward Verification";render();
+  setTimeout(()=>{
+    const ids=ready.map(c=>c.id);
+    S.inwardCheques=S.inwardCheques.map(c=>ids.includes(c.id)?{...c,inwardStatus:"SentForVerification"}:c);
+    S.checkerInwardBatch=S.inwardCheques.filter(c=>ids.includes(c.id));
+    S.checkerInwardIdx=0;S.loading=false;render();
+  },700);
+}
+
+function buildCheckerInwardBatch(){
+  S.checkerInwardBatch=S.inwardCheques.filter(c=>c.inwardStatus==="SentForVerification");
+  S.checkerInwardIdx=0;
+}
+function checkerInwardApprove(id){
+  S.inwardCheques=S.inwardCheques.map(c=>c.id===id?{...c,inwardStatus:"Verified"}:c);
+  const batch=S.inwardCheques.filter(c=>["SentForVerification","Verified","Rejected"].includes(c.inwardStatus));
+  if(S.checkerInwardIdx<batch.length-1)S.checkerInwardIdx++;else S.checkerInwardIdx=batch.length;
+  render();
+}
+function checkerInwardReject(id){
+  S.inwardCheques=S.inwardCheques.map(c=>c.id===id?{...c,inwardStatus:"Rejected"}:c);
+  const batch=S.inwardCheques.filter(c=>["SentForVerification","Verified","Rejected"].includes(c.inwardStatus));
+  if(S.checkerInwardIdx<batch.length-1)S.checkerInwardIdx++;else S.checkerInwardIdx=batch.length;
+  render();
+}
+function checkerInwardGoTo(i){S.checkerInwardIdx=i;render();}
+
+function toggleInward(id){S.selectedInward=S.selectedInward.includes(id)?S.selectedInward.filter(x=>x!==id):[...S.selectedInward,id];render();}
+function toggleAllInward(){
+  const el=S.inwardCheques.filter(c=>c.inwardStatus==="Verified");
+  S.selectedInward=S.selectedInward.length===el.length&&el.length>0?[]:el.map(c=>c.id);render();
+}
+function sendToCBS(){
+  const ids=S.selectedInward;if(!ids.length)return;
+  S.loading=true;S.loadingMsg="Posting to CBS";render();
+  setTimeout(()=>{
+    S.inwardCheques=S.inwardCheques.map(c=>ids.includes(c.id)&&c.inwardStatus==="Verified"?{...c,inwardStatus:"CBS Processed"}:c);
+    S.selectedInward=[];S.loading=false;
+    if(S.inwardCheques.filter(c=>c.inwardStatus==="Verified").length===0)S.page="view-batches";
+    render();
+  },1100);
+}
+
+function generateRRFandACK(){
+  const verified=S.inwardCheques.filter(c=>c.inwardStatus==="Verified"||c.inwardStatus==="CBS Processed");
+  const rejected=S.inwardCheques.filter(c=>c.inwardStatus==="Rejected"||c.inwardStatus==="MakerRejected");
+  const ts=new Date().toISOString().slice(0,10).replace(/-/g,"");
+  const batchNums=[...new Set([...verified,...rejected].map(c=>c.batchNumber||"UNKNOWN"))].join("_");
+  if(rejected.length>0){
+    S.generatedFiles.push({
+      id:"rrf_"+genId(),type:"RRF",
+      filename:`RRF_${ts}_${batchNums||"BATCH"}.xml`,
+      description:`Return Reason File — ${rejected.length} rejected cheque(s)`,
+      chequeCount:rejected.length,totalAmount:rejected.reduce((s,c)=>s+c.amount,0),
+      generatedAt:new Date().toISOString(),status:"Generated",
+      content:`<?xml version="1.0" encoding="UTF-8"?>\n<ReturnReasonFile><Header><FileType>RRF</FileType><GeneratedAt>${new Date().toISOString()}</GeneratedAt></Header></ReturnReasonFile>`,
+    });
+  }
+  S.generatedFiles.push({
+    id:"ack_"+genId(),type:"ACK",
+    filename:`ACK_${ts}_${batchNums||"BATCH"}.xml`,
+    description:`Acknowledgment File — ${verified.length} verified, ${rejected.length} rejected`,
+    chequeCount:verified.length+rejected.length,
+    totalAmount:verified.reduce((s,c)=>s+c.amount,0)+rejected.reduce((s,c)=>s+c.amount,0),
+    generatedAt:new Date().toISOString(),status:"Generated",
+    content:`<?xml version="1.0" encoding="UTF-8"?>\n<AcknowledgmentFile><Header><FileType>ACK</FileType><TotalVerified>${verified.length}</TotalVerified><TotalRejected>${rejected.length}</TotalRejected></Header></AcknowledgmentFile>`,
+  });
+  render();
+}
+function downloadFile(id){
+  const f=S.generatedFiles.find(x=>x.id===id);if(!f)return;
+  const blob=new Blob([f.content],{type:"application/xml"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.filename;a.click();
+}
+
+// ════════════════════════════════════════════════════
+// PAGES
+// ════════════════════════════════════════════════════
+function loginPage(){
+  const roles=["Admin","MakerOutward","CheckerOutward","MakerInward","CheckerInward"];
+  return `<div class="login-page">
+    <div class="login-panel">
+      <div class="login-brand">
+        <div class="login-brand-logo"><svg viewBox="0 0 24 24"><path d="M11.5 2C6.81 2 3 5.81 3 10.5S6.81 19 11.5 19h.5v3c4.86-2.34 8-7 8-11.5C20 5.81 16.19 2 11.5 2zm1 14.5h-2v-2h2v2zm0-4h-2c0-3.25 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5z"/></svg></div>
+        <h1>Cheque Truncation System</h1>
+        <p>National Payments Corporation of India</p>
+      </div>
+      <div class="login-card">
+        <div class="form-group"><label class="form-label">Username</label>
+          <input type="text" class="form-control" placeholder="Enter username" value="${esc(S.loginUser)}" oninput="S.loginUser=this.value" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <div class="form-group"><label class="form-label">Password</label>
+          <input type="password" class="form-control" placeholder="Enter password" oninput="S.loginPass=this.value" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <div class="row g-2">
+          <div class="col-6"><div class="form-group"><label class="form-label">Role</label>
+            <select class="form-control form-select" onchange="S.loginRole=this.value;render()">
+              <option value="">Select Role</option>
+              ${roles.map(r=>`<option value="${r}" ${S.loginRole===r?"selected":""}>${ROLE_LABELS[r]}</option>`).join("")}
+            </select></div></div>
+          <div class="col-6"><div class="form-group"><label class="form-label">Branch</label>
+            <select class="form-control form-select" onchange="S.loginBranch=this.value">
+              ${BRANCH_LIST.map(b=>`<option value="${b}" ${S.loginBranch===b?"selected":""}>${b}</option>`).join("")}
+            </select></div></div>
+        </div>
+        ${S.loginErr?alert_("danger",S.loginErr):""}
+        <div class="login-divider"></div>
+        <button class="login-btn" onclick="doLogin()">Sign In</button>
+      </div>
+      <div style="text-align:center;margin-top:16px;font-size:11px;color:rgba(255,255,255,.3);letter-spacing:.06em;text-transform:uppercase">CTS v3.1 &nbsp;&middot;&nbsp; NPCI Grid Node</div>
+    </div>
+  </div>`;
+}
+
+// ── ADMIN DASHBOARD ──
+function adminDashboardPage(){
+  return `<div>
+    <div class="page-hdr">
+      <div class="page-hdr-left">
+        <div class="page-hdr-breadcrumb">CTS / Admin</div>
+        <h2>Administration Dashboard</h2>
+        <p>User and Bank management</p>
+      </div>
+    </div>
+    ${alert_("info","As <strong>Admin</strong>, you have access to User Management and Bank Management only. Pipeline processing is restricted to operational roles.")}
+    <div class="stat-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-box"><div class="stat-val">${S.users.length}</div><div class="stat-lbl">System Users</div></div>
+      <div class="stat-box green"><div class="stat-val">${S.users.filter(u=>u.status==="Active").length}</div><div class="stat-lbl">Active Users</div></div>
+      <div class="stat-box purple"><div class="stat-val">${S.banks.length}</div><div class="stat-lbl">Banks Configured</div></div>
+      <div class="stat-box teal"><div class="stat-val">${BRANCH_LIST.length}</div><div class="stat-lbl">Branches</div></div>
+    </div>
+    <div class="section-lbl">Administration Modules</div>
+    <div class="admin-grid">
+      ${ADMIN_MODULES.map(m=>`<div class="admin-tile" onclick="nav('${m.id}')">
+        <div class="admin-tile-icon" style="background:${m.color}20">${m.icon}</div>
+        <div class="admin-tile-title">${esc(m.label)}</div>
+        <div class="admin-tile-desc">${esc(m.desc)}</div>
+        <div style="margin-top:12px;font-size:11px;font-weight:600;color:${m.color}">Open &rarr;</div>
+      </div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function adminUsersPage(){
+  return `<div>
+    <div class="page-hdr">
+      <div class="page-hdr-left">
+        <div class="page-hdr-breadcrumb">CTS / Admin / Users</div>
+        <h2>User Management</h2>
+        <p>Manage CTS system users, roles and branch assignments</p>
+      </div>
+      <button class="btn btn-primary" onclick="alert('Add User dialog would open here')">+ Add User</button>
+    </div>
+    <div class="card-panel">
+      <div class="card-panel-header"><h4>System Users (${S.users.length})</h4></div>
+      ${smartTable("admin_users",[
+        {key:"username",label:"Username",mono:true},
+        {key:"fullName",label:"Full Name"},
+        {key:"role",label:"Role",render:r=>`<span class="role-tag role-${r.role}" style="font-size:10px">${ROLE_LABELS[r.role]||r.role}</span>`,sortable:false},
+        {key:"branch",label:"Branch"},
+        {key:"status",label:"Status",render:r=>pill(r.status),sortable:false},
+        {key:"createdDate",label:"Created Date",mono:true},
+        {key:"actions",label:"",render:r=>`<button class="btn btn-secondary btn-xs" onclick="alert('Edit user ${esc(r.username)}')">Edit</button>`,sortable:false},
+      ],S.users,{searchPlaceholder:"Search users...",dateField:"createdDate"})}
+    </div>
+  </div>`;
+}
+
+function adminBanksPage(){
+  return `<div>
+    <div class="page-hdr">
+      <div class="page-hdr-left">
+        <div class="page-hdr-breadcrumb">CTS / Admin / Banks</div>
+        <h2>Bank Management</h2>
+        <p>Manage bank master data, IFSC codes, and MICR city codes</p>
+      </div>
+      <button class="btn btn-primary" onclick="alert('Add Bank dialog would open here')">+ Add Bank</button>
+    </div>
+    <div class="card-panel">
+      <div class="card-panel-header"><h4>Configured Banks (${S.banks.length})</h4></div>
+      ${smartTable("admin_banks",[
+        {key:"bankName",label:"Bank Name"},
+        {key:"ifscPrefix",label:"IFSC Prefix",mono:true},
+        {key:"micrCity",label:"MICR City Code",mono:true},
+        {key:"branches",label:"Branches"},
+        {key:"status",label:"Status",render:r=>pill(r.status),sortable:false},
+        {key:"addedDate",label:"Added Date",mono:true},
+        {key:"actions",label:"",render:r=>`<button class="btn btn-secondary btn-xs" onclick="alert('Edit bank ${esc(r.bankName)}')">Edit</button>`,sortable:false},
+      ],S.banks,{searchPlaceholder:"Search banks...",dateField:"addedDate"})}
+    </div>
+  </div>`;
+}
+
+// ── DASHBOARD ──
+function dashboardPage(){
+  const{currentUser:u,cheques,batches,inwardCheques}=S;
+  const role=u.role;
+  if(isAdmin(role))return adminDashboardPage();
+
+  const autoApproved=cheques.filter(c=>c.autoApproved).length;
+  const statsByRole={
+    MakerOutward:[
+      {label:"Cheques Loaded",val:cheques.length,cls:""},
+      {label:"Auto Approved",val:autoApproved,cls:""},
+      {label:"IQA Failed",val:cheques.filter(c=>c.iqaStatus==="fail").length,cls:"red"},
+      {label:"Repaired",val:cheques.filter(c=>c.repairStatus==="Repaired").length,cls:"green"},
+      {label:"Referred Back",val:cheques.filter(c=>c.checkerStatus==="Referred").length,cls:"purple"},
+    ],
+    CheckerOutward:[
+      {label:"Auto Approved",val:cheques.filter(c=>c.autoApproved).length,cls:""},
+      {label:"Awaiting Review",val:cheques.filter(c=>!c.autoApproved&&c.status!=="Rejected"&&!c.checkerStatus).length,cls:"amber"},
+      {label:"Approved",val:cheques.filter(c=>c.checkerStatus==="Approved").length,cls:"green"},
+      {label:"Rejected",val:cheques.filter(c=>c.checkerStatus==="Rejected").length,cls:"red"},
+      {label:"Referred",val:cheques.filter(c=>c.checkerStatus==="Referred").length,cls:"purple"},
+    ],
+    MakerInward:[
+      {label:"BPXF Status",val:S.bpxfParsed?"Parsed":"Pending",cls:S.bpxfParsed?"green":"amber"},
+      {label:"Parsed",val:inwardCheques.filter(c=>c.inwardStatus==="Parsed").length,cls:""},
+      {label:"Sent to Checker",val:inwardCheques.filter(c=>c.inwardStatus==="SentForVerification").length,cls:"purple"},
+    ],
+    CheckerInward:[
+      {label:"Pending Verification",val:inwardCheques.filter(c=>c.inwardStatus==="SentForVerification").length,cls:"amber"},
+      {label:"Verified",val:inwardCheques.filter(c=>c.inwardStatus==="Verified").length,cls:"green"},
+      {label:"CBS Processed",val:inwardCheques.filter(c=>c.inwardStatus==="CBS Processed").length,cls:"slate"},
+    ],
+  };
+  const stats=statsByRole[role]||[];
+  const modAccess=ALL_MODULES.filter(m=>m.roles.includes(role));
+
+  return `<div>
+    <div class="stat-row">${stats.map(s=>`<div class="stat-box ${s.cls}"><div class="stat-val">${esc(String(s.val))}</div><div class="stat-lbl">${esc(s.label)}</div></div>`).join("")}</div>
+    ${role==="MakerOutward"?`<div class="mb-4">
+      <button class="btn btn-primary" onclick="openScanPopup()">Initiate New Scan</button>
+      ${cheques.filter(c=>c.checkerStatus==="Referred").length>0?`<span style="margin-left:12px" class="referred-badge">⚠ ${cheques.filter(c=>c.checkerStatus==="Referred").length} cheque(s) referred back</span>`:""}
+    </div>`:""}
+    <div class="section-lbl">Accessible Modules</div>
+    <div class="mod-grid">
+      ${modAccess.map(m=>`<div class="mod-tile" onclick="nav('${m.id}')">
+        <div class="mod-tile-step">Step ${m.step}</div>
+        <div class="mod-tile-title">${esc(m.label)}</div>
+        <div class="mod-tile-action">Open &rarr;</div>
+      </div>`).join("")}
+    </div>
+    ${batches.length>0?`<div class="section-lbl">Batch Status</div>
+    <div class="card-panel">
+      <div class="card-panel-header"><h4>Active Batches</h4></div>
+      ${smartTable("dash_batches",[
+        {key:"batchNumber",label:"Batch No.",mono:true},
+        {key:"chequeCount",label:"Cheques"},
+        {key:"totalAmount",label:"Total Amount",render:r=>fmt(r.totalAmount),sortable:false},
+        {key:"branch",label:"Branch"},
+        {key:"status",label:"Status",render:r=>pill(r.status),sortable:false},
+      ],batches,{hideControls:batches.length<=PAGE_SIZE})}
+    </div>`:""}
+  </div>`;
+}
+
+// ── SCAN PAGE ──
+function scanPage(){
+  const{cheques}=S;
+  if(!S.scanDone){
+    return `<div>${pageHeader("Scan Service","Scan incoming cheque batch")}${alert_("info","Use <strong>Initiate New Scan</strong> from Dashboard to load a batch.")}</div>`;
+  }
+  const sf=S.scanFormSubmitted;
+  const expectedCount=sf.expectedCountNum||0;const expectedAmount=sf.expectedAmountNum||0;
+  const actualCount=cheques.length;const actualAmount=cheques.reduce((s,c)=>s+c.amount,0);
+  const countMatch=expectedCount===0||expectedCount===actualCount;
+  const amountMatch=expectedAmount===0||Math.abs(expectedAmount-actualAmount)<1;
+  const iqaFail=cheques.filter(c=>c.iqaStatus==="fail").length;
+  const micrFail=cheques.filter(c=>c.micrStatus==="fail").length;
+  const autoCount=cheques.filter(c=>c.autoApproved).length;
+
+  const tableRows=cheques.map(c=>{
+    let rc="";
+    if(c.autoApproved)rc="row-auto-approved";
+    else if(c.iqaStatus==="fail"&&c.micrStatus==="fail")rc="row-both-fail";
+    else if(c.iqaStatus==="fail")rc="row-iqa-fail";
+    else if(c.micrStatus==="fail")rc="row-micr-fail";
+    return{...c,_rowClass:rc};
+  });
+
+  return `<div>
+    ${pageHeader("Scan Service","Batch loaded — verify manifest reconciliation")}
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+      <div style="padding:16px 20px;background:var(--surface2)"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted)">Metric</div></div>
+      <div style="padding:16px 20px;background:${countMatch&&amountMatch?"#f0fdf4":"#fffbeb"}"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted)">Expected</div></div>
+      <div style="padding:16px 20px;background:${countMatch&&amountMatch?"#f0fdf4":"#fffbeb"}"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted)">Loaded</div></div>
+      <div style="padding:16px 20px;background:var(--surface)"><div style="font-size:12px;font-weight:600;color:var(--text-mid)">Cheque Count</div></div>
+      <div style="padding:16px 20px;background:${countMatch?"#f0fdf4":"#fffbeb"}"><div style="font-size:20px;font-weight:700;font-family:var(--mono);color:var(--primary)">${expectedCount||"—"}</div></div>
+      <div style="padding:16px 20px;background:${countMatch?"#f0fdf4":"#fffbeb"}"><div style="font-size:20px;font-weight:700;font-family:var(--mono);color:var(--primary)">${actualCount}</div></div>
+      <div style="padding:16px 20px;background:var(--surface)"><div style="font-size:12px;font-weight:600;color:var(--text-mid)">Total Amount</div></div>
+      <div style="padding:16px 20px;background:${amountMatch?"#f0fdf4":"#fffbeb"}"><div style="font-size:20px;font-weight:700;font-family:var(--mono);color:var(--primary)">${expectedAmount?fmt(expectedAmount):"—"}</div></div>
+      <div style="padding:16px 20px;background:${amountMatch?"#f0fdf4":"#fffbeb"}"><div style="font-size:20px;font-weight:700;font-family:var(--mono);color:var(--primary)">${fmt(actualAmount)}</div></div>
+    </div>
+
+    <div class="card-panel mb-4">
+      <div class="card-panel-header"><h4>Scanner Validation Results</h4></div>
+      <div class="card-panel-body">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+          <div class="scanner-badge pass"><span class="scanner-badge-icon">✓</span><div><span class="scanner-badge-label">Auto Approved</span>${autoCount} cheques</div></div>
+          <div class="scanner-badge ${iqaFail>0?"fail":"pass"}"><span class="scanner-badge-icon">${iqaFail>0?"✕":"✓"}</span><div><span class="scanner-badge-label">IQA Fail</span>${iqaFail} cheques</div></div>
+          <div class="scanner-badge ${micrFail>0?"fail":"pass"}"><span class="scanner-badge-icon">${micrFail>0?"✕":"✓"}</span><div><span class="scanner-badge-label">MICR Fail</span>${micrFail} cheques</div></div>
+          <div class="scanner-badge pass"><span class="scanner-badge-icon">✓</span><div><span class="scanner-badge-label">IQA+MICR Pass</span>${cheques.filter(c=>c.iqaStatus==="pass"&&c.micrStatus==="pass").length} cheques</div></div>
+        </div>
+        ${autoCount>0?alert_("info",`<strong>${autoCount} cheque(s)</strong> with no IQA/MICR issues have been <strong>Auto Approved</strong> and will skip manual Checker review.`):""}
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <div class="card-panel-header">
+        <h4>Loaded Cheques (${cheques.length})</h4>
+        <div class="d-flex gap-2 align-center">
+          <span style="font-size:10px;color:var(--text-muted)">
+            <span style="display:inline-block;width:10px;height:10px;background:#f0f9ff;border:1px solid #93c5fd;border-radius:2px;margin-right:4px"></span>Auto Approved
+            <span style="display:inline-block;width:10px;height:10px;background:#fff5f5;border:1px solid #fca5a5;border-radius:2px;margin-left:8px;margin-right:4px"></span>IQA Fail
+          </span>
+          <span class="badge-pill pill-inward">${esc(sf.batchName||"—")}</span>
+        </div>
+      </div>
+      ${smartTable("scan_tbl",[
+        {key:"chequeNumber",label:"Cheque No.",mono:true},
+        {key:"payeeName",label:"Payee Name"},
+        {key:"drawerBank",label:"Drawer Bank"},
+        {key:"amount",label:"Amount",render:r=>fmt(r.amount),sortable:false},
+        {key:"chequeDate",label:"Date",mono:true},
+        {key:"micrCode",label:"MICR",mono:true},
+        {key:"iqaStatus",label:"IQA",render:r=>`<span class="badge-pill ${r.iqaStatus==="pass"?"pill-iqa-pass":"pill-iqa-fail"}">${r.iqaStatus==="pass"?"Pass":"Fail"}</span>`,sortable:false},
+        {key:"micrStatus",label:"MICR",render:r=>`<span class="badge-pill ${r.micrStatus==="pass"?"pill-micr-pass":"pill-micr-fail"}">${r.micrStatus==="pass"?"Pass":"Fail"}</span>`,sortable:false},
+        {key:"status",label:"Status",render:r=>pill(r.status),sortable:false},
+      ],tableRows,{searchPlaceholder:"Search cheques...",dateField:"chequeDate",filterKey:"iqaStatus",filterLabel:"All IQA",filterOptions:[{value:"pass",label:"IQA Pass"},{value:"fail",label:"IQA Fail"}]})}
+    </div>
+  </div>`;
+}
+
+// ── REPAIR PAGE ──
+function repairPage(){
+  const all=S.cheques;
+  if(all.length===0)return `<div>${pageHeader("Reject & Repair","Review and correct scanned cheques")}${alert_("warning","No cheques loaded.")}</div>`;
+
+  const failedPool=all.filter(c=>needsRepair(c)||c.repairStatus==="Repaired"||c.repairStatus==="Rejected"||(c.checkerStatus==="Referred"&&c.repairStatus!=="Repaired"));
+  const referredPool=all.filter(c=>c.checkerStatus==="Referred"&&c.repairStatus!=="Repaired");
+  const viewPool=S.repairViewAll?all.filter(c=>!c.autoApproved):failedPool;
+  const idx=Math.min(S.repairIdx,Math.max(0,viewPool.length-1));
+  const ch=viewPool.length>0?viewPool[idx]:null;
+  const pendingCount=all.filter(c=>needsRepair(c)).length;
+  const repairedCount=all.filter(c=>c.repairStatus==="Repaired").length;
+  const rejectedCount=all.filter(c=>c.repairStatus==="Rejected").length;
+
+  if(!ch){
+    return `<div>${pageHeader("Reject & Repair","Review failed cheques")}
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-val">${all.length}</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-box green"><div class="stat-val">${all.filter(c=>c.autoApproved).length}</div><div class="stat-lbl">Auto Approved</div></div>
+        <div class="stat-box green"><div class="stat-val">${repairedCount}</div><div class="stat-lbl">Repaired</div></div>
+        <div class="stat-box red"><div class="stat-val">${rejectedCount}</div><div class="stat-lbl">Rejected</div></div>
+      </div>
+      ${alert_("success","No failed cheques. Proceed to Checker Outward Verification.")}
+    </div>`;
+  }
+
+  const ef=S.repairEdits[ch.id]||{};
+  const val=(field)=>ef[field]!==undefined?ef[field]:ch[field];
+  const sigMatch=!ch.micrCode.includes("999")&&!ch.micrCode.includes("888");
+  const isReferred=ch.checkerStatus==="Referred";
+  const imgTab=S.repairImgTab[ch.id]||"front";
+  const statusHtml=ch.repairStatus==="Repaired"?pill("Repaired"):ch.repairStatus==="Rejected"?pill("Rejected"):isReferred?`<span class="badge-pill pill-referred">Referred</span>`:pill("Pending");
+
+  const EDIT_FIELDS=[
+    {field:"payeeName",label:"Payee Name"},{field:"drawerBank",label:"Drawer Bank"},
+    {field:"drawerBranch",label:"Drawer Branch"},{field:"amount",label:"Amount"},
+    {field:"chequeDate",label:"Cheque Date"},{field:"accountNumber",label:"Account No."},
+    {field:"ifscCode",label:"IFSC Code"},{field:"micrCode",label:"MICR Code"},
+  ];
+
+  return `<div>
+    ${pageHeader("Reject & Repair","Review failed cheques — IQA/MICR failures and referred items")}
+    <div class="stat-row" style="grid-template-columns:repeat(5,1fr)">
+      <div class="stat-box"><div class="stat-val">${all.length}</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-box red"><div class="stat-val">${all.filter(c=>c.iqaStatus==="fail").length}</div><div class="stat-lbl">IQA Fail</div></div>
+      <div class="stat-box amber"><div class="stat-val">${all.filter(c=>c.micrStatus==="fail").length}</div><div class="stat-lbl">MICR Fail</div></div>
+      <div class="stat-box green"><div class="stat-val">${repairedCount}</div><div class="stat-lbl">Repaired</div></div>
+      <div class="stat-box purple"><div class="stat-val">${referredPool.length}</div><div class="stat-lbl">Referred</div></div>
+    </div>
+    ${referredPool.length>0?alert_("warning",`<strong>${referredPool.length} cheque(s)</strong> referred back by Checker Outward Verification for re-verification.`):""}
+    <div class="carousel-wrap">
+      <div class="carousel-hdr">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-size:12px;font-weight:700;color:var(--primary)">${S.repairViewAll?"All Cheques (excl. Auto Approved)":"Failed / Referred"}</span>
+          <span class="carousel-index">${idx+1} of ${viewPool.length}</span>
+          <button class="btn btn-secondary btn-xs" onclick="S.repairViewAll=!S.repairViewAll;S.repairIdx=0;render()">${S.repairViewAll?"Show Failed Only":"View All"}</button>
+        </div>
+        <div class="carousel-nav">
+          <button class="btn btn-secondary btn-sm" onclick="repairGoTo(${Math.max(0,idx-1)})" ${idx===0?"disabled":""}>&#8592;</button>
+          <div class="carousel-progress-dots">
+            ${viewPool.map((c,i)=>{
+              let dot_cls=c.repairStatus==="Repaired"?"cpd-repaired":c.repairStatus==="Rejected"?"cpd-rejected":c.checkerStatus==="Referred"?"cpd-referred":(c.iqaStatus==="fail"||c.micrStatus==="fail")?"cpd-pending":"cpd-skipped";
+              return `<div class="cpd ${dot_cls} ${i===idx?"cpd-active":""}" onclick="repairGoTo(${i})" title="${esc(c.chequeNumber)}"></div>`;
+            }).join("")}
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="repairGoTo(${Math.min(viewPool.length-1,idx+1)})" ${idx===viewPool.length-1?"disabled":""}>&#8594;</button>
+        </div>
+        <div>${statusHtml}</div>
+      </div>
+      <div class="carousel-body">
+        <div class="carousel-left">
+          ${imgTabsHTML("repair",ch.id,imgTab)}
+          <div style="padding:12px 16px;border-top:1px solid var(--border)">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:8px">Scanner Validation</div>
+            <div class="scanner-status-row">
+              <div class="scanner-badge ${ch.iqaStatus==="pass"?"pass":"fail"}"><span class="scanner-badge-icon">${ch.iqaStatus==="pass"?"✓":"✕"}</span><div><span class="scanner-badge-label">IQA</span>${ch.iqaStatus==="pass"?"Pass":"Failed"}</div></div>
+              <div class="scanner-badge ${ch.micrStatus==="pass"?"pass":"fail"}"><span class="scanner-badge-icon">${ch.micrStatus==="pass"?"✓":"✕"}</span><div><span class="scanner-badge-label">MICR</span>${ch.micrStatus==="pass"?"Pass":"Failed"}</div></div>
+            </div>
+            ${isReferred?`<div class="mt-3" style="padding:10px;background:#fef3c7;border:1px solid #fcd34d;border-radius:var(--radius)">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#92400e;margin-bottom:4px">Checker Note</div>
+              <div style="font-size:12px;color:#78350f">${esc(ch.referNote||"Please re-verify.")}</div>
+            </div>`:""}
+          </div>
+          <div class="carousel-sig-panel">
+            <div class="sig-title">Signature Verification</div>
+            <div class="sig-row">
+              <div class="sig-box"><div class="sig-box-label">On-Cheque</div><div class="sig-img">${sigSVG(idx)}</div></div>
+              <div class="sig-box"><div class="sig-box-label">CBS Reference</div><div class="sig-img">${sigSVG(sigMatch?idx:idx+1)}</div></div>
+            </div>
+            <div class="sig-match-badge" style="background:${sigMatch?"var(--success-bg)":"var(--warning-bg)"};color:${sigMatch?"var(--success)":"var(--warning)"};border:1px solid ${sigMatch?"#a7f3d0":"#fde68a"}">
+              <strong>${sigMatch?"Signature Match":"Possible Mismatch — Verify Manually"}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-right">
+          <div>
+            <div class="section-lbl" style="margin-top:0">Instrument Details</div>
+            <div class="detail-grid" style="margin-bottom:14px">
+              ${[["Cheque No.",ch.chequeNumber],["Drawer Bank",ch.drawerBank],["Branch",ch.drawerBranch],["MICR Code",ch.micrCode]].map(([k,v])=>`<div class="detail-row-item"><span class="detail-key">${k}</span><span class="detail-val">${esc(v)}</span></div>`).join("")}
+            </div>
+          </div>
+          ${ch.repairStatus?`<div>${alert_(ch.repairStatus==="Repaired"?"success":"danger",ch.repairStatus==="Repaired"?"Repaired and approved.":"Cheque rejected.")}</div>`:`
+          <div>
+            <div class="section-lbl" style="margin-top:0">Edit Fields ${Object.keys(ch.editedFields||{}).length>0?`<span class="field-edited-tag">${Object.keys(ch.editedFields).length} edited</span>`:""}</div>
+            <div class="edit-grid">
+              ${EDIT_FIELDS.map(f=>{
+                const isEdited=ef[f.field]!==undefined&&ef[f.field]!==ch[f.field];
+                const needsReview=(ch.iqaStatus==="fail"&&["payeeName","amount","chequeDate"].includes(f.field))||(ch.micrStatus==="fail"&&f.field==="micrCode");
+                return `<div class="form-group" style="margin-bottom:8px">
+                  <label class="form-label">${f.label}${needsReview?`<span class="field-edited-tag" style="background:#fef2f2;color:#b91c1c">Review</span>`:""}${isEdited?`<span class="field-edited-tag">Edited</span>`:""}</label>
+                  <input class="form-control ${isEdited?"changed":""} ${needsReview&&!isEdited?"highlight-edit":""}" type="text" value="${esc(val(f.field))}" oninput="repairSetEdit('${esc(ch.id)}','${f.field}',this.value)"/>
+                </div>`;
+              }).join("")}
+            </div>
+            <div class="form-group mt-3">
+              <label class="form-label">Rejection Reason <span style="font-size:9px;font-weight:400;opacity:.7">(required to reject)</span></label>
+              <select class="form-control form-select" onchange="S.repairRejectReason=this.value;render()">
+                <option value="">— Select reason —</option>
+                ${REJECT_REPAIR_REASONS.map(r=>`<option value="${r.value}" ${S.repairRejectReason===r.value?"selected":""}>${esc(r.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="repair-actions">
+              <button class="btn btn-success btn-lg" onclick="repairSave('${ch.id}')">Approve & Save</button>
+              <div class="d-flex gap-2">
+                <button class="btn btn-danger" ${!S.repairRejectReason?"disabled":""} onclick="repairReject('${ch.id}')">Reject</button>
+                <button class="btn btn-secondary" onclick="repairSkip('${ch.id}')">Skip</button>
+              </div>
+            </div>
+          </div>`}
+          ${pendingCount===0&&repairedCount+rejectedCount>0?`<div>${alert_("success","All failed cheques reviewed. Proceed to Checker Outward Verification.")}</div>`:""}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── CHECKER OUTWARD VERIFICATION ──
+function checkerOutPage(){
+  if(S.checkerBatch.length===0){buildCheckerBatch();}
+  // Only non-auto-approved in carousel
+  const batch=S.checkerBatch.map(b=>S.cheques.find(c=>c.id===b.id)||b);
+  const autoApprovedCheques=S.cheques.filter(c=>c.autoApproved);
+  const total=batch.length;
+
+  const pending=batch.filter(c=>!c.checkerStatus);
+  const approved=batch.filter(c=>c.checkerStatus==="Approved");
+  const rejected=batch.filter(c=>c.checkerStatus==="Rejected");
+  const referred=batch.filter(c=>c.checkerStatus==="Referred");
+  const idx=Math.min(S.checkerIdx,total-1);
+  const isDone=S.checkerIdx>=total||total===0;
+  const ch=isDone?null:batch[idx];
+  const pct=total===0?100:Math.round((total-pending.length)/total*100);
+  const imgTab=ch?S.checkerImgTab[ch.id]||"front":null;
+
+  return `<div>
+    ${pageHeader("Checker Outward Verification","Verify outward cheques — approve, reject or refer back to Maker")}
+
+    ${autoApprovedCheques.length>0?`<div class="card-panel mb-3">
+      <div class="card-panel-header">
+        <h4>Auto Approved Cheques (${autoApprovedCheques.length}) <span class="badge-pill pill-auto-approved" style="margin-left:8px">No Manual Review Required</span></h4>
+        <span style="font-size:11px;color:var(--text-muted)">Click a cheque to view details</span>
+      </div>
+      <div style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px">
+        ${autoApprovedCheques.map(c=>`<div style="display:inline-flex;align-items:center;gap:6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--radius);padding:6px 12px;cursor:pointer" onclick="openViewModal('${c.id}')">
+          <span style="font-family:var(--mono);font-size:11px;color:#1e40af;font-weight:700">${esc(c.chequeNumber)}</span>
+          <span style="font-size:11px;color:#475569">${esc(c.payeeName)}</span>
+          <span style="font-size:11px;font-weight:700;color:#1e40af">${fmt(c.amount)}</span>
+          <span style="font-size:9px;color:#60a5fa">View &#8599;</span>
+        </div>`).join("")}
+      </div>
+    </div>`:""}
+
+    ${total===0&&autoApprovedCheques.length>0?`<div class="card-panel mb-3">
+      <div class="card-panel-body" style="text-align:center;padding:36px">
+        <div style="font-size:32px;font-weight:700;color:var(--primary);font-family:var(--mono);margin-bottom:8px">${autoApprovedCheques.length}</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text-mid);margin-bottom:8px">All Cheques Auto Approved</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px">No manual review needed. Batch will be created automatically.</div>
+        ${alert_("success","All cheques had clear IQA and MICR — auto approved. Proceed to File Processing.")}
+      </div>
+    </div>`:""}
+
+    ${total>0?`<div class="card-panel mb-3">
+      <div class="card-panel-body">
+        <div class="d-flex justify-between align-center mb-2">
+          <span style="font-size:12px;font-weight:700;color:var(--primary)">Manual Review — ${total-pending.length}/${total}</span>
+          <div class="d-flex gap-2">
+            <span class="badge-pill pill-approved">Approved: ${approved.length}</span>
+            <span class="badge-pill pill-rejected">Rejected: ${rejected.length}</span>
+            <span class="badge-pill pill-referred">Referred: ${referred.length}</span>
+            <span class="badge-pill pill-pending">Pending: ${pending.length}</span>
+          </div>
+        </div>
+        <div class="progress-strip mb-3"><div class="progress-fill ${pct===100?"success":""}" style="width:${pct}%"></div></div>
+        <div class="checker-nav-dots">
+          ${batch.map((c,i)=>{
+            const st=c.checkerStatus;
+            const isEdited=c.editedFields&&Object.keys(c.editedFields).length>0;
+            let dot=st==="Approved"?"nav-dot-approved":st==="Rejected"?"nav-dot-rejected":st==="Referred"?"nav-dot-referred":"nav-dot-pending";
+            return `<div class="nav-dot ${dot} ${i===idx&&!isDone?"nav-dot-active":""}"
+              style="${isEdited&&!st?"background:#fef3c7;border-color:#fcd34d;color:#92400e":""}"
+              onclick="checkerGoTo(${i})" title="${esc(c.chequeNumber)}">${i+1}</div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>`:""}
+
+    ${isDone&&total>0?`
+      <div class="card-panel mb-3">
+        <div class="card-panel-body" style="text-align:center;padding:36px">
+          <div style="font-size:32px;font-weight:700;color:var(--primary);font-family:var(--mono);margin-bottom:8px">${approved.length}/${total}</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text-mid);margin-bottom:20px">Manual Cheques Approved &mdash; ${fmt(approved.reduce((s,c)=>s+c.amount,0))}</div>
+          ${referred.length>0?alert_("warning",`${referred.length} cheque(s) referred back to Maker Outward.`):""}
+          ${S.batches.length>0?alert_("success","Batch created. Proceed to File Processing."):""}
+        </div>
+      </div>
+    `:total>0&&!isDone?`
+      <div class="checker-layout">
+        <div class="checker-left">
+          <div class="checker-img-hdr">
+            Cheque — ${esc(ch.chequeNumber)}
+            ${ch.editedFields&&Object.keys(ch.editedFields).length>0?`<span style="margin-left:8px;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:2px;font-size:9px;font-weight:700">${Object.keys(ch.editedFields).length} FIELD(S) EDITED BY MAKER</span>`:""}
+          </div>
+          <div class="img-viewer-tabs">
+            ${IMG_TABS.map(t=>`<div class="img-tab ${imgTab===t.id?"active":""}" onclick="setImgTab('checker','${ch.id}','${t.id}')">${t.label}</div>`).join("")}
+          </div>
+          <div style="padding:12px 16px;background:var(--surface)">
+            <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+              ${imgTab==="front"?chequeImgFront(ch):imgTab==="back"?chequeImgBack(ch):chequeImgGrayscale(ch)}
+            </div>
+          </div>
+        </div>
+        <div class="checker-right">
+          <div>
+            <div class="section-lbl" style="margin-top:0">Instrument Details</div>
+            <div class="detail-grid">
+              ${[
+                {k:"Cheque No.",v:ch.chequeNumber,f:"chequeNumber"},
+                {k:"Payee Name",v:ch.payeeName,f:"payeeName"},
+                {k:"Drawer Bank",v:ch.drawerBank,f:"drawerBank"},
+                {k:"Amount",v:fmt(ch.amount),f:"amount"},
+                {k:"Cheque Date",v:ch.chequeDate,f:"chequeDate"},
+                {k:"Account No.",v:ch.accountNumber,f:"accountNumber"},
+                {k:"IFSC",v:ch.ifscCode,f:"ifscCode"},
+                {k:"MICR Code",v:ch.micrCode,f:"micrCode"},
+                {k:"IQA Status",v:ch.iqaStatus==="pass"?"Pass":"FAIL",f:null},
+                {k:"MICR Status",v:ch.micrStatus==="pass"?"Pass":"FAIL",f:null},
+                {k:"Repair Status",v:ch.repairStatus||"Original",f:null},
+              ].map(({k,v,f})=>{
+                const isEdited=f&&ch.editedFields&&ch.editedFields[f];
+                return `<div class="detail-row-item ${isEdited?"edited-row":""}">
+                  <span class="detail-key">${k}${isEdited?`<span class="field-edited-tag" style="margin-left:2px">edited</span>`:""}</span>
+                  <span class="detail-val">${esc(String(v))}</span>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+          ${ch.checkerStatus?`
+            <div style="padding:14px;border-radius:var(--radius);text-align:center;font-weight:700;font-size:13px;
+              background:${ch.checkerStatus==="Approved"?"var(--success-bg)":ch.checkerStatus==="Referred"?"#fef3c7":"var(--danger-bg)"};
+              color:${ch.checkerStatus==="Approved"?"var(--success)":ch.checkerStatus==="Referred"?"#92400e":"var(--danger)"}">
+              Decision: ${ch.checkerStatus}
+              ${ch.referNote?`<div style="font-size:11px;font-weight:400;margin-top:4px;opacity:.8">${esc(ch.referNote)}</div>`:""}
+            </div>
+            <div class="d-flex gap-2">
+              ${idx>0?`<button class="btn btn-secondary btn-sm" onclick="checkerGoTo(${idx-1})">&#8592; Prev</button>`:""}
+              ${idx<total-1?`<button class="btn btn-secondary btn-sm" onclick="checkerGoTo(${idx+1})">Next &#8594;</button>`:`<button class="btn btn-primary btn-sm" onclick="checkerGoTo(${total})">Summary</button>`}
+            </div>
+          `:`
+            <div class="checker-actions" style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-success btn-lg" style="width:100%;justify-content:center" onclick="checkerApprove('${ch.id}')">Approve</button>
+              <button class="btn btn-refer btn-lg" style="width:100%;justify-content:center" onclick="openReferModal('${ch.id}')">Refer to Maker</button>
+              <button class="btn btn-danger" style="width:100%;justify-content:center" onclick="checkerReject('${ch.id}')">Reject</button>
+              ${idx>0?`<button class="btn btn-secondary btn-sm" style="width:100%;justify-content:center" onclick="checkerGoTo(${idx-1})">&#8592; Previous</button>`:""}
+            </div>
+          `}
+          <div style="font-size:11px;color:var(--text-muted);text-align:center;font-family:var(--mono)">${idx+1} of ${total}</div>
+        </div>
+      </div>
+    `:""}
+
+    ${(approved.length+rejected.length+referred.length)>0?`<div class="card-panel mt-3">
+      <div class="card-panel-header"><h4>Review Summary</h4></div>
+      ${smartTable("co_summary",[
+        {key:"chequeNumber",label:"Cheque No.",mono:true},
+        {key:"payeeName",label:"Payee"},
+        {key:"amount",label:"Amount",render:r=>fmt(r.amount),sortable:false},
+        {key:"iqaStatus",label:"IQA",render:r=>`<span class="badge-pill ${r.iqaStatus==="pass"?"pill-iqa-pass":"pill-iqa-fail"}">${r.iqaStatus==="pass"?"Pass":"Fail"}</span>`,sortable:false},
+        {key:"edited",label:"Maker Edits",render:r=>r.editedFields&&Object.keys(r.editedFields).length>0?`<span class="badge-pill" style="background:#fef3c7;color:#92400e">${Object.keys(r.editedFields).length} fields</span>`:"—",sortable:false},
+        {key:"checkerStatus",label:"Decision",render:r=>r.checkerStatus?pill(r.checkerStatus):pill("Pending"),sortable:false},
+      ],batch,{hideControls:true})}
+    </div>`:""}
+  </div>`;
+}
+
+// ── DEM ──
+function demPage(){
+  const role=S.currentUser.role;
+  const createdBatches=S.batches.filter(b=>b.status==="Created");
+  const allBatches=S.batches;
+  const step1Done=S.batches.length>0;const step2Done=S.demSentBatches.length>0;
+  const step3Done=S.batches.filter(b=>b.status==="NPCI Verified").length>0;
+  return `<div>
+    ${pageHeader("File Processing","DEM — CXF transmission and BPXF receipt")}
+    ${role==="CheckerOutward"?`
+      <div class="card-panel mb-4">
+        <div class="card-panel-header"><h4>Outward — CXF Transmission</h4></div>
+        <div class="card-panel-body">
+          <div class="flow-steps-row mb-4">
+            <div class="flow-step ${step1Done?"done":""}"><div class="flow-step-num">Step 1</div><div class="flow-step-label">Batch Created</div></div>
+            <div class="flow-step ${step2Done?"done":step1Done?"active":""}"><div class="flow-step-num">Step 2</div><div class="flow-step-label">CXF.xml Generated</div></div>
+            <div class="flow-step ${step3Done?"done":step2Done?"active":""}"><div class="flow-step-num">Step 3</div><div class="flow-step-label">NPCI Verification</div></div>
+            <div class="flow-step ${S.bpxfFiles.length>0?"done":step3Done?"active":""}"><div class="flow-step-num">Step 4</div><div class="flow-step-label">BPXF.xml Generated</div></div>
+          </div>
+          ${allBatches.length===0?alert_("info","No batches. Complete Checker Outward Verification first."):`
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <input type="checkbox" ${S.selectedBatches.length===createdBatches.length&&createdBatches.length>0?"checked":""} onchange="toggleAllDemBatches()"/>
+                <span>${S.selectedBatches.length} selected</span>
+              </div>
+              <button class="btn btn-primary" ${S.selectedBatches.length===0?"disabled":""} onclick="demSendCXF()">Generate & Send CXF.xml</button>
+            </div>
+            ${smartTable("dem_out",[
+              {key:"sel",label:"",render:r=>r.status==="Created"?`<input type="checkbox" ${S.selectedBatches.includes(r.id)?"checked":""} onchange="toggleBatch('${r.id}')"/>`:""  ,sortable:false},
+              {key:"batchNumber",label:"Batch No.",mono:true},
+              {key:"chequeCount",label:"Cheques"},
+              {key:"totalAmount",label:"Total",render:r=>fmt(r.totalAmount),sortable:false},
+              {key:"status",label:"Status",render:r=>pill(r.status),sortable:false},
+              {key:"demSentAt",label:"Sent At",render:r=>r.demSentAt?new Date(r.demSentAt).toLocaleString("en-IN"):"—",sortable:false},
+              {key:"npciVerifiedAt",label:"NPCI Verified",render:r=>r.npciVerifiedAt?new Date(r.npciVerifiedAt).toLocaleString("en-IN"):"—",sortable:false},
+            ],allBatches,{})}
+          `}
+        </div>
+      </div>
+    `:""}
+    ${role==="MakerInward"?`
+      <div class="card-panel">
+        <div class="card-panel-header"><h4>Inward — BPXF Receipt</h4></div>
+        <div class="card-panel-body">
+          ${S.bpxfFiles.length===0?alert_("info","No BPXF files yet. Generated after NPCI verification."):`
+            <div class="toolbar mb-3">
+              <div class="toolbar-left">
+                <input type="checkbox" ${S.selectedBpxf.length===S.bpxfFiles.filter(f=>f.status==="Ready").length&&S.bpxfFiles.filter(f=>f.status==="Ready").length>0?"checked":""} onchange="toggleAllBpxf()"/>
+                <span>${S.selectedBpxf.length} selected</span>
+              </div>
+              <button class="btn btn-primary" ${S.selectedBpxf.length===0?"disabled":""} onclick="parseBPXF()">Parse Selected BPXF (${S.selectedBpxf.length})</button>
+            </div>
+            ${smartTable("bpxf_files",[
+              {key:"sel",label:"",render:r=>r.status==="Ready"?`<input type="checkbox" ${S.selectedBpxf.includes(r.id)?"checked":""} onchange="toggleBpxfFile('${r.id}')"/>`:""  ,sortable:false},
+              {key:"filename",label:"Filename",mono:true},
+              {key:"batchNumber",label:"Batch No.",mono:true},
+              {key:"branch",label:"Branch"},
+              {key:"chequeCount",label:"Cheques"},
+              {key:"totalAmount",label:"Total",render:r=>fmt(r.totalAmount),sortable:false},
+              {key:"status",label:"Status",render:r=>pill(r.status==="Ready"?"Pending":"Repaired"),sortable:false},
+              {key:"parsedAt",label:"Parsed At",render:r=>r.parsedAt?new Date(r.parsedAt).toLocaleString("en-IN"):"—",sortable:false},
+            ],S.bpxfFiles,{})}
+            ${S.bpxfParsed?alert_("success","Parsed. Proceed to Inward Repair."):alert_("info","Select BPXF files and click Parse.")}
+          `}
+        </div>
+      </div>
+    `:""}
+  </div>`;
+}
+
+// ── BATCH STATUS ──
+function viewBatchesPage(){
+  const all=S.batches;const chq=S.cheques;const ic=S.inwardCheques;
+  if(S.expandedBatch){
+    const b=all.find(x=>x.id===S.expandedBatch);
+    if(b){
+      const outCheques=chq.filter(c=>b.chequeIds.includes(c.id));
+      const inCheques=ic.filter(c=>c.batchId===b.id);
+      return `<div>
+        ${pageHeader("Batch Status","Batch drill-down")}
+        <button class="btn btn-secondary btn-sm mb-3" onclick="S.expandedBatch=null;render()">&#8592; Back</button>
+        <div class="card-panel mb-3">
+          <div class="card-panel-header"><h4>Batch ${esc(b.batchNumber)}</h4>${pill(b.status)}</div>
+          <div class="card-panel-body">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--border);border-radius:var(--radius);overflow:hidden">
+              ${[["Batch No.",b.batchNumber],["Created By",b.createdBy],["Branch",b.branch||"—"],["Cheques",b.chequeCount],["Total",fmt(b.totalAmount)]].map(([k,v])=>`<div style="padding:10px 14px;background:var(--surface)"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:3px">${k}</div><div style="font-size:12px;font-weight:600;font-family:var(--mono);color:var(--primary)">${esc(String(v))}</div></div>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="card-panel mb-3">
+          <div class="card-panel-header"><h4>Outward Cheques (${outCheques.length})</h4></div>
+          ${smartTable("vb_out_"+b.id,[
+            {key:"chequeNumber",label:"Cheque No.",mono:true},{key:"payeeName",label:"Payee"},
+            {key:"amount",label:"Amount",render:r=>fmt(r.amount),sortable:false},
+            {key:"iqaStatus",label:"IQA",render:r=>`<span class="badge-pill ${r.iqaStatus==="pass"?"pill-iqa-pass":"pill-iqa-fail"}">${r.iqaStatus||"—"}</span>`,sortable:false},
+            {key:"checkerStatus",label:"Checker",render:r=>r.checkerStatus?pill(r.checkerStatus):pill("Auto Approved"),sortable:false},
+            {key:"status",label:"Status",render:r=>pill(r.status),sortable:false},
+          ],outCheques,{dateField:"chequeDate"})}
+        </div>
+        ${inCheques.length>0?`<div class="card-panel">
+          <div class="card-panel-header"><h4>Inward Cheques (${inCheques.length})</h4></div>
+          ${smartTable("vb_in_"+b.id,[
+            {key:"chequeNumber",label:"Cheque No.",mono:true},{key:"payeeName",label:"Payee"},
+            {key:"amount",label:"Amount",render:r=>fmt(r.amount),sortable:false},
+            {key:"destBranch",label:"Branch"},
+            {key:"inwardStatus",label:"Status",render:r=>r.inwardStatus?pill(r.inwardStatus):pill("Pending"),sortable:false},
+          ],inCheques,{dateField:"chequeDate"})}
+        </div>`:""}
+      </div>`;
+    }
+  }
+
+  const totalAmt=all.reduce((s,b)=>s+b.totalAmount,0);
+  return `<div>
+    ${pageHeader("Batch Status","Pipeline monitoring")}
+    <div class="stat-row" style="grid-template-columns:repeat(5,1fr)">
+      <div class="stat-box"><div class="stat-val">${all.length}</div><div class="stat-lbl">Total Batches</div></div>
+      <div class="stat-box amber"><div class="stat-val">${all.filter(b=>b.status==="Created").length}</div><div class="stat-lbl">Awaiting CXF</div></div>
+      <div class="stat-box purple"><div class="stat-val">${all.filter(b=>b.status==="DEM Sent").length}</div><div class="stat-lbl">DEM Sent</div></div>
+      <div class="stat-box green"><div class="stat-val">${all.filter(b=>b.status==="NPCI Verified").length}</div><div class="stat-lbl">NPCI Verified</div></div>
+      <div class="stat-box slate"><div class="stat-val">${ic.filter(c=>c.inwardStatus==="CBS Processed").length}</div><div class="stat-lbl">CBS Processed</div></div>
+    </div>
+    ${all.length===0?alert_("info","No batches created yet."):`
+    <div class="card-panel">
+      <div class="card-panel-header"><h4>All Batches (${all.length})</h4><span style="font-size:11px;color:var(--text-muted)">${fmt(totalAmt)}</span></div>
+      ${smartTable("view_batches",[
+        {key:"batchNumber",label:"Batch No.",mono:true},
+        {key:"chequeCount",label:"Cheques"},
+        {key:"totalAmount",label:"Total",render:r=>fmt(r.totalAmount),sortable:false},
+        {key:"branch",label:"Branch"},
+        {key:"status",label:"Status",render:r=>pill(r.status),sortable:false},
+        {key:"npciVerifiedAt",label:"NPCI Verified",render:r=>r.npciVerifiedAt?new Date(r.npciVerifiedAt).toLocaleString("en-IN"):"—",sortable:false},
+        {key:"actions",label:"",render:r=>`<button class="btn btn-outline btn-xs" onclick="S.expandedBatch='${r.id}';render()">View &rarr;</button>`,sortable:false},
+      ],all,{filterKey:"status",filterLabel:"All",filterOptions:[{value:"Created",label:"Created"},{value:"DEM Sent",label:"DEM Sent"},{value:"NPCI Verified",label:"NPCI Verified"}]})}
+    </div>`}
+  </div>`;
+}
+
+// ── INWARD REPAIR ──
+function inwardRepairPage(){
+  if(!S.bpxfParsed)return `<div>${pageHeader("Inward Repair","BPXF cheque correction")}${alert_("warning","BPXF.xml not parsed. Go to File Processing first.")}</div>`;
+  const pool=S.inwardCheques.filter(c=>c.inwardStatus==="Parsed"||c.repairStatus==="Repaired"||c.inwardStatus==="MakerRejected");
+  if(pool.length===0)return `<div>${pageHeader("Inward Repair","BPXF cheque correction")}${alert_("info","No inward cheques in current branch context.")}</div>`;
+  const idx=Math.min(S.inwardRepairIdx,pool.length-1);
+  const ch=pool[idx];const ef=S.inwardRepairEdits[ch?.id]||{};
+  const curMicr=ef.micrCode!==undefined?ef.micrCode:ch.micrCode;
+  const imgTab=S.inwardImgTab[ch.id]||"front";
+
+  return `<div>
+    ${pageHeader("Inward Repair","Review BPXF cheques — correct MICR, reject suspect instruments")}
+    <div class="stat-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-box"><div class="stat-val">${pool.length}</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-box amber"><div class="stat-val">${pool.filter(c=>!c.repairStatus&&c.inwardStatus==="Parsed").length}</div><div class="stat-lbl">Pending</div></div>
+      <div class="stat-box green"><div class="stat-val">${pool.filter(c=>c.repairStatus==="Repaired").length}</div><div class="stat-lbl">Repaired</div></div>
+      <div class="stat-box red"><div class="stat-val">${pool.filter(c=>c.inwardStatus==="MakerRejected").length}</div><div class="stat-lbl">Rejected</div></div>
+    </div>
+    <div class="carousel-wrap">
+      <div class="carousel-hdr">
+        <div><span style="font-size:12px;font-weight:700;color:var(--primary)">Inward Cheque Review</span><span class="carousel-index" style="margin-left:12px">${idx+1} of ${pool.length}</span></div>
+        <div class="carousel-nav">
+          <button class="btn btn-secondary btn-sm" onclick="inwardRepairGoTo(${Math.max(0,idx-1)})" ${idx===0?"disabled":""}>&#8592;</button>
+          <div class="carousel-progress-dots">
+            ${pool.map((c,i)=>`<div class="cpd ${c.repairStatus==="Repaired"?"cpd-repaired":c.inwardStatus==="MakerRejected"?"cpd-rejected":"cpd-pending"} ${i===idx?"cpd-active":""}" onclick="inwardRepairGoTo(${i})"></div>`).join("")}
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="inwardRepairGoTo(${Math.min(pool.length-1,idx+1)})" ${idx===pool.length-1?"disabled":""}>&#8594;</button>
+        </div>
+        <div>${ch.inwardStatus==="MakerRejected"?pill("Rejected"):ch.repairStatus==="Repaired"?pill("Repaired"):pill("Pending")}</div>
+      </div>
+      <div class="carousel-body">
+        <div class="carousel-left">
+          <div class="img-viewer-tabs">
+            ${IMG_TABS.map(t=>`<div class="img-tab ${imgTab===t.id?"active":""}" onclick="setImgTab('inward','${ch.id}','${t.id}')">${t.label}</div>`).join("")}
+          </div>
+          <div style="padding:12px 16px;background:var(--surface)">
+            <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+              ${imgTab==="front"?chequeImgFront(ch):imgTab==="back"?chequeImgBack(ch):chequeImgGrayscale(ch)}
+            </div>
+          </div>
+          <div style="padding:12px 16px;border-top:1px solid var(--border)">
+            <div class="scanner-status-row">
+              <div class="scanner-badge ${(ch.iqaStatus||"pass")==="pass"?"pass":"fail"}"><span class="scanner-badge-icon">${(ch.iqaStatus||"pass")==="pass"?"✓":"✕"}</span><div><span class="scanner-badge-label">IQA</span>${(ch.iqaStatus||"pass")==="pass"?"Pass":"Fail"}</div></div>
+              <div class="scanner-badge ${(ch.micrStatus||"pass")==="pass"?"pass":"fail"}"><span class="scanner-badge-icon">${(ch.micrStatus||"pass")==="pass"?"✓":"✕"}</span><div><span class="scanner-badge-label">MICR</span>${(ch.micrStatus||"pass")==="pass"?"Pass":"Fail"}</div></div>
+            </div>
+          </div>
+          <div class="carousel-sig-panel">
+            <div class="sig-title">MICR Band</div>
+            <div style="background:var(--primary);color:#fff;padding:14px 16px;border-radius:var(--radius);font-family:var(--mono);font-size:15px;letter-spacing:3px;text-align:center">⑆ ${esc(ch.micrCode)} ⑆</div>
+          </div>
+        </div>
+        <div class="carousel-right">
+          <div>
+            <div class="section-lbl" style="margin-top:0">Details</div>
+            <div class="detail-grid mb-3">
+              ${[["Cheque No.",ch.chequeNumber],["Payee",ch.payeeName||"—"],["Drawer Bank",ch.drawerBank||"—"],["Amount",fmt(ch.amount)],["Date",ch.chequeDate],["Account",ch.accountNumber],["IFSC",ch.ifscCode]].map(([k,v])=>`<div class="detail-row-item"><span class="detail-key">${k}</span><span class="detail-val">${esc(String(v))}</span></div>`).join("")}
+            </div>
+          </div>
+          ${ch.inwardStatus==="MakerRejected"?alert_("danger","Rejected."):ch.repairStatus==="Repaired"?alert_("success","MICR repaired."):`
+          <div>
+            ${alert_("info","Only MICR code may be corrected on inward cheques.")}
+            <div class="form-group">
+              <label class="form-label">MICR Code ${(ch.micrStatus||"pass")==="fail"?`<span class="field-edited-tag" style="background:#fef2f2;color:#b91c1c">MICR Failed</span>`:""}</label>
+              <input class="form-control text-mono ${ef.micrCode!==undefined&&ef.micrCode!==ch.micrCode?"changed":""} ${(ch.micrStatus||"pass")==="fail"&&ef.micrCode===undefined?"highlight-edit":""}" type="text"
+                value="${esc(curMicr)}" maxlength="9" oninput="inwardRepairSetEdit('${ch.id}',this.value)" placeholder="9-digit MICR"/>
+            </div>
+            <div class="form-group mt-3">
+              <label class="form-label">Rejection Reason <span style="font-size:9px;opacity:.7">(required to reject)</span></label>
+              <select class="form-control form-select" onchange="S.inwardRejectReason=this.value;render()">
+                <option value="">— Select reason —</option>
+                ${REJECT_REPAIR_REASONS.map(r=>`<option value="${r.value}" ${S.inwardRejectReason===r.value?"selected":""}>${esc(r.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="repair-actions">
+              <button class="btn btn-success" onclick="inwardRepairSave('${ch.id}')">Save MICR & Repair</button>
+              <button class="btn btn-danger btn-sm" ${!S.inwardRejectReason?"disabled":""} onclick="inwardRepairReject('${ch.id}')">Reject Cheque</button>
+            </div>
+          </div>`}
+        </div>
+      </div>
+    </div>
+    ${S.inwardCheques.filter(c=>c.inwardStatus==="Parsed"&&c.repairStatus!=="Rejected").length>0?`
+      <div class="d-flex mt-3">
+        <button class="btn btn-primary" onclick="sendToCheckerInward()">Send ${S.inwardCheques.filter(c=>c.inwardStatus==="Parsed"&&c.repairStatus!=="Rejected").length} Cheque(s) to Checker Inward Verification</button>
+      </div>`:""}
+    ${S.inwardCheques.filter(c=>c.inwardStatus==="SentForVerification").length>0?alert_("success","Cheques routed to Checker Inward Verification."):""}
+  </div>`;
+}
+
+// ── CHECKER INWARD VERIFICATION ──
+function inwardVerifyPage(){
+  if(S.checkerInwardBatch.length===0){buildCheckerInwardBatch();}
+  const batch=S.inwardCheques.filter(c=>["SentForVerification","Verified","Rejected"].includes(c.inwardStatus));
+  const total=batch.length;
+  if(total===0)return `<div>${pageHeader("Checker Inward Verification","Final verification before CBS posting")}${alert_("warning","No cheques received. Maker Inward must route cheques first.")}</div>`;
+
+  const verified=batch.filter(c=>c.inwardStatus==="Verified");
+  const rejected=batch.filter(c=>c.inwardStatus==="Rejected");
+  const pending=batch.filter(c=>c.inwardStatus==="SentForVerification");
+  const idx=Math.min(S.checkerInwardIdx,total-1);
+  const isDone=S.checkerInwardIdx>=total;
+  const ch=isDone?null:batch[idx];
+  const pct=Math.round((total-pending.length)/total*100);
+  const rrfGenerated=S.generatedFiles.some(f=>f.type==="RRF");
+  const ackGenerated=S.generatedFiles.some(f=>f.type==="ACK");
+
+  return `<div>
+    ${pageHeader("Checker Inward Verification","Final verification — approve or reject before CBS posting")}
+    <div class="ci-status-bar">
+      <div class="ci-status-cell pending"><div class="ci-status-count" style="color:var(--text-muted)">${pending.length}</div><div class="ci-status-label" style="color:var(--text-muted)">Pending</div></div>
+      <div class="ci-status-cell verified"><div class="ci-status-count" style="color:var(--success)">${verified.length}</div><div class="ci-status-label" style="color:var(--success)">Verified</div></div>
+      <div class="ci-status-cell rejected"><div class="ci-status-count" style="color:var(--danger)">${rejected.length}</div><div class="ci-status-label" style="color:var(--danger)">Rejected</div></div>
+    </div>
+    <div class="card-panel mb-3">
+      <div class="card-panel-body">
+        <div class="d-flex justify-between align-center mb-2">
+          <span style="font-size:12px;font-weight:700">Verification Progress &mdash; ${total-pending.length}/${total}</span>
+          <span style="font-size:11px;font-family:var(--mono);color:var(--text-muted)">${pct}%</span>
+        </div>
+        <div class="progress-strip mb-3"><div class="progress-fill ${pct===100?"success":""}" style="width:${pct}%"></div></div>
+        <div class="checker-nav-dots">
+          ${batch.map((c,i)=>{
+            const dot=c.inwardStatus==="Verified"?"nav-dot-approved":c.inwardStatus==="Rejected"?"nav-dot-rejected":"nav-dot-pending";
+            return `<div class="nav-dot ${dot} ${i===idx&&!isDone?"nav-dot-active":""}" onclick="checkerInwardGoTo(${i})" title="${esc(c.chequeNumber)}">${i+1}</div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+
+    ${isDone?`
+      <div class="card-panel mb-3">
+        <div class="card-panel-body" style="text-align:center;padding:36px">
+          <div style="font-size:32px;font-weight:700;font-family:var(--mono);color:var(--primary);margin-bottom:8px">${verified.length}/${total}</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text-mid);margin-bottom:4px">Cheques Verified</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px">${rejected.length} rejected · ${fmt(verified.reduce((s,c)=>s+c.amount,0))}</div>
+          ${verified.length>0?`<button class="btn btn-primary btn-lg" onclick="nav('cbs')">Proceed to CBS Processing</button>`:""}
+        </div>
+      </div>
+      <div class="card-panel">
+        <div class="card-panel-header"><h4>Generate Settlement Files</h4></div>
+        <div class="card-panel-body">
+          ${alert_("info","Generate the <strong>Return Reason File (RRF)</strong> for rejected cheques and <strong>Acknowledgment File (ACK)</strong> for all processed instruments.")}
+          ${!rrfGenerated&&!ackGenerated?`<button class="btn btn-primary" onclick="generateRRFandACK()">Generate RRF & ACK Files</button>`:
+          `<div style="display:flex;flex-direction:column;gap:8px">
+            ${S.generatedFiles.map(f=>`<div class="file-download-card">
+              <div class="file-download-icon">${f.type==="RRF"?"📄":"✅"}</div>
+              <div class="file-download-info">
+                <div class="file-download-name">${esc(f.filename)}</div>
+                <div class="file-download-meta">${esc(f.description)} · Generated ${new Date(f.generatedAt).toLocaleString("en-IN")}</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="downloadFile('${f.id}')">Download</button>
+            </div>`).join("")}
+          </div>
+          ${alert_("success","Files generated. Download and transmit to NPCI settlement gateway.")}`}
+        </div>
+      </div>
+    `:`
+      <div class="checker-layout">
+        <div class="checker-left">
+          <div class="checker-img-hdr">Inward Cheque — ${esc(ch.chequeNumber)}</div>
+          <div class="img-viewer-tabs">
+            ${IMG_TABS.map(t=>{const tab=S.inwardImgTab["ci_"+ch.id]||"front";return `<div class="img-tab ${tab===t.id?"active":""}" onclick="setImgTab('inward','ci_${ch.id}','${t.id}')">${t.label}</div>`;}).join("")}
+          </div>
+          <div style="padding:12px 16px;background:var(--surface)">
+            <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+              ${(S.inwardImgTab["ci_"+ch.id]||"front")==="front"?chequeImgFront(ch):(S.inwardImgTab["ci_"+ch.id])==="back"?chequeImgBack(ch):chequeImgGrayscale(ch)}
+            </div>
+          </div>
+          <div style="padding:14px 16px;background:var(--surface)">
+            <div class="ci-cheque-panel">
+              <div class="ci-cheque-num">${esc(ch.chequeNumber)}</div>
+              <div class="ci-cheque-payee">${esc(ch.payeeName||"—")}</div>
+              <div class="ci-cheque-meta">
+                <div class="ci-meta-item"><div class="ci-meta-label">Amount</div><div class="ci-meta-val">${fmt(ch.amount)}</div></div>
+                <div class="ci-meta-item"><div class="ci-meta-label">Date</div><div class="ci-meta-val">${esc(ch.chequeDate)}</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="checker-right">
+          <div>
+            <div class="section-lbl" style="margin-top:0">Details</div>
+            <div class="detail-grid">
+              ${[["Cheque No.",ch.chequeNumber],["Payee",ch.payeeName||"—"],["Drawer Bank",ch.drawerBank||"—"],["Amount",fmt(ch.amount)],["Date",ch.chequeDate],["Account No.",ch.accountNumber],["IFSC",ch.ifscCode],["MICR",ch.micrCode],["MICR Repair",ch.repairStatus||"—"]].map(([k,v])=>`<div class="detail-row-item"><span class="detail-key">${k}</span><span class="detail-val">${esc(String(v))}</span></div>`).join("")}
+            </div>
+          </div>
+          ${ch.inwardStatus==="Verified"||ch.inwardStatus==="Rejected"?`
+            <div style="padding:14px;border-radius:var(--radius);text-align:center;font-weight:700;background:${ch.inwardStatus==="Verified"?"var(--success-bg)":"var(--danger-bg)"};color:${ch.inwardStatus==="Verified"?"var(--success)":"var(--danger)"}">
+              Decision: ${ch.inwardStatus}
+            </div>
+            <div class="d-flex gap-2">
+              ${idx>0?`<button class="btn btn-secondary btn-sm" onclick="checkerInwardGoTo(${idx-1})">&#8592; Prev</button>`:""}
+              ${idx<total-1?`<button class="btn btn-secondary btn-sm" onclick="checkerInwardGoTo(${idx+1})">Next &#8594;</button>`:`<button class="btn btn-primary btn-sm" onclick="checkerInwardGoTo(${total})">Summary</button>`}
+            </div>
+          `:`
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <button style="padding:14px;text-align:center;border:2px solid #059669;background:var(--success-bg);color:var(--success);border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:700;font-family:var(--sans)" onmouseover="this.style.background='#059669';this.style.color='#fff'" onmouseout="this.style.background='var(--success-bg)';this.style.color='var(--success)'" onclick="checkerInwardApprove('${ch.id}')">Verify & Approve</button>
+              <button style="padding:14px;text-align:center;border:2px solid #dc2626;background:var(--danger-bg);color:var(--danger);border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:700;font-family:var(--sans)" onmouseover="this.style.background='#dc2626';this.style.color='#fff'" onmouseout="this.style.background='var(--danger-bg)';this.style.color='var(--danger)'" onclick="checkerInwardReject('${ch.id}')">Reject Cheque</button>
+            </div>
+            ${idx>0?`<button class="btn btn-secondary btn-sm" style="width:100%;justify-content:center" onclick="checkerInwardGoTo(${idx-1})">&#8592; Previous</button>`:""}
+          `}
+          <div style="font-size:11px;color:var(--text-muted);text-align:center;font-family:var(--mono)">${idx+1} of ${total}</div>
+        </div>
+      </div>
+    `}
+
+    ${verified.length+rejected.length>0?`<div class="card-panel mt-3">
+      <div class="card-panel-header"><h4>Verification Summary</h4></div>
+      ${smartTable("ci_summary",[
+        {key:"chequeNumber",label:"Cheque No.",mono:true},{key:"payeeName",label:"Payee"},
+        {key:"amount",label:"Amount",render:r=>fmt(r.amount),sortable:false},
+        {key:"inwardStatus",label:"Decision",render:r=>pill(r.inwardStatus),sortable:false},
+      ],batch,{hideControls:true})}
+    </div>`:""}
+  </div>`;
+}
+
+// ── CBS PAGE ──
+function cbsPage(){
+  const eligible=S.inwardCheques.filter(c=>c.inwardStatus==="Verified");
+  const processed=S.inwardCheques.filter(c=>c.inwardStatus==="CBS Processed");
+  const rejected=S.inwardCheques.filter(c=>c.inwardStatus==="Rejected");
+  const selAmt=eligible.filter(c=>S.selectedInward.includes(c.id)).reduce((s,c)=>s+c.amount,0);
+  const allSel=eligible.length>0&&S.selectedInward.length===eligible.length;
+  const cols=[
+    {key:"chequeNumber",label:"Cheque No.",mono:true},{key:"payeeName",label:"Payee"},
+    {key:"drawerBank",label:"Drawer Bank"},
+    {key:"amount",label:"Amount",render:r=>fmt(r.amount),sortable:false},
+    {key:"accountNumber",label:"Account No.",mono:true},
+    {key:"ifscCode",label:"IFSC",mono:true},
+  ];
+  return `<div>
+    ${pageHeader("CBS Processing","Post verified inward cheques to Core Banking System")}
+    <div class="stat-row" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-box green"><div class="stat-val">${eligible.length}</div><div class="stat-lbl">Verified</div></div>
+      <div class="stat-box slate"><div class="stat-val">${processed.length}</div><div class="stat-lbl">CBS Processed</div></div>
+      <div class="stat-box red"><div class="stat-val">${rejected.length}</div><div class="stat-lbl">Rejected</div></div>
+    </div>
+    ${eligible.length===0&&processed.length===0?alert_("warning","No verified cheques. Complete Checker Inward Verification first."):""}
+    ${eligible.length>0?`<div class="card-panel mb-3">
+      <div class="card-panel-header"><h4>Verified — Pending CBS (${eligible.length})</h4></div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="checkbox" ${allSel?"checked":""} onchange="toggleAllInward()"/>
+          <span>${S.selectedInward.length} selected · <strong>${fmt(selAmt)}</strong></span>
+        </div>
+        <button class="btn btn-success" ${S.selectedInward.length===0?"disabled":""} onclick="sendToCBS()">Post to CBS (${S.selectedInward.length})</button>
+      </div>
+      ${smartTable("cbs_el",[
+        {key:"c",label:"",render:r=>`<input type="checkbox" ${S.selectedInward.includes(r.id)?"checked":""} onchange="toggleInward('${r.id}')"/>`,sortable:false},
+        ...cols,{key:"s",label:"Status",render:()=>pill("Verified"),sortable:false},
+      ],eligible,{dateField:"chequeDate"})}
+    </div>`:""}
+    ${processed.length>0?`<div class="card-panel mb-3">
+      <div class="card-panel-header"><h4>CBS Processed (${processed.length})</h4></div>
+      ${smartTable("cbs_done",[...cols,{key:"s",label:"Status",render:()=>pill("CBS Processed"),sortable:false}],processed,{dateField:"chequeDate"})}
+    </div>`:""}
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════
+function render(){
+  let html="";
+  if(!S.currentUser){
+    html=loginPage();
+  } else {
+    const role=S.currentUser.role;
+    const pageMap={
+      dashboard:dashboardPage,
+      "admin-users":adminUsersPage,
+      "admin-banks":adminBanksPage,
+      scan:()=>canAccess(role,"scan")?scanPage():dashboardPage(),
+      repair:()=>canAccess(role,"repair")?repairPage():dashboardPage(),
+      "checker-out":()=>canAccess(role,"checker-out")?checkerOutPage():dashboardPage(),
+      dem:()=>canAccess(role,"dem")?demPage():dashboardPage(),
+      "view-batches":()=>canAccess(role,"view-batches")?viewBatchesPage():dashboardPage(),
+      "inward-repair":()=>canAccess(role,"inward-repair")?inwardRepairPage():dashboardPage(),
+      "inward-verify":()=>canAccess(role,"inward-verify")?inwardVerifyPage():dashboardPage(),
+      cbs:()=>canAccess(role,"cbs")?cbsPage():dashboardPage(),
+    };
+    const content=(pageMap[S.page]||dashboardPage)();
+    html=`${topbar()}<div class="app-shell">${sidebar()}<div class="main-content">${content}</div></div>`;
+  }
+  html+=loadingOverlay()+scanPopupHTML()+referModalHTML()+viewModalHTML();
+  document.getElementById("app").innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>
